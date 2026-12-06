@@ -2,10 +2,17 @@
 
 Proyecto homebrew para Old 3DS y New 3DS. **No es un emulador.**
 
-**Estado:** el hito M0 (prototipo mínimo y auditoría) está compilado y probado en PC, y M1 (git, CI,
-licencia MIT, DCO y documentación comunitaria) está preparado en local, pendiente de commit. Todavía no contiene nada del juego. **El prototipo no se ha
-ejecutado en una Nintendo 3DS ni en un emulador:** Old 3DS y New 3DS siguen sin validar. Ver
-[ROADMAP.md](ROADMAP.md) y la [auditoría técnica](docs/audit/README.md).
+**Estado:**
+
+- **M0** (prototipo mínimo y auditoría) y **M1** (git, CI, licencia MIT, DCO y documentación comunitaria) están
+  **cerrados localmente**.
+- **M2 está en curso.**
+- **Hardware pendiente:** el prototipo no se ha ejecutado en una Nintendo 3DS ni en un emulador, así que Old 3DS
+  y New 3DS siguen sin validar (M2-P2 y M2-P3).
+- **CI configurada, no ejecutada:** no hay remoto y la imagen de Docker no se ha probado.
+- Todavía no contiene nada del juego.
+
+Ver [ROADMAP.md](ROADMAP.md) y la [auditoría técnica](docs/audit/README.md).
 
 ## Recursos del juego
 
@@ -36,9 +43,11 @@ Guía completa, versiones verificadas y descripción de la CI: [docs/BUILDING.md
 
 ### Integración continua
 
-GitHub Actions (`.github/workflows/ci.yml`) comprueba el aislamiento del core, ejecuta las pruebas en PC y
-compila `xd3ds.3dsx` en el contenedor oficial de devkitPro. El resultado queda disponible como artefacto
-descargable del run. **La CI solo compila: no ejecuta el programa en ninguna 3DS.**
+**CI configurada, no ejecutada:** todavía no hay repositorio remoto y la imagen de Docker no se ha probado.
+Cuando se ejecute, GitHub Actions (`.github/workflows/ci.yml`) comprobará la firma DCO de los pull requests y
+el aislamiento del core, ejecutará las pruebas en PC y compilará `xd3ds.3dsx` en el contenedor oficial de
+devkitPro, con el resultado como artefacto descargable del run. **La CI solo compila: no ejecuta el programa en
+ninguna 3DS.**
 
 ## Ejecutar (manual)
 

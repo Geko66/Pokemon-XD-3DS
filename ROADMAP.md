@@ -1,9 +1,9 @@
 # ROADMAP — Pokémon XD: Gale of Darkness, port nativo para Nintendo 3DS
 
-Estado: ✅ hecho y verificado · 🟡 hecho, pero falta verificarlo · ⬜ pendiente.
+Estado: ✅ hecho y verificado · 🟡 hecho, pero falta verificarlo · 🔵 en curso · ⛔ bloqueado · ⬜ pendiente.
 Regla: un hito solo se cierra con evidencias (compilación, pruebas y mediciones), según CLAUDE.md §9.
 
-## M0 — Prototipo homebrew mínimo (en curso)
+## M0 — Prototipo homebrew mínimo (completado localmente; hardware pendiente de M2-P2)
 
 | Tarea | Estado | Evidencia |
 |---|---|---|
@@ -18,27 +18,43 @@ Regla: un hito solo se cierra con evidencias (compilación, pruebas y mediciones
 | Funcionar en Old 3DS y en New 3DS | 🟡 | Detección del perfil en tiempo de ejecución implementada; sin probar |
 | Rellenar la tabla de mediciones (`docs/audit/06`, §5) | ⬜ | Requiere hardware |
 
-**Para cerrar M0:** ejecutar `xd3ds.3dsx` en un Old 3DS y un New 3DS (o, como paso previo, en un emulador como
-Azahar/Lime3DS, que no sustituye al hardware para medir rendimiento) y anotar las mediciones.
+**Pendiente de hardware (M2-P2):** ejecutar `xd3ds.3dsx` en un Old 3DS y un New 3DS (o, como paso previo, en
+un emulador como Azahar/Lime3DS, que no sustituye al hardware para medir rendimiento). Las tareas 🟡 de esta
+tabla siguen sin verificar en hardware.
 
-## M1 — Git, integración continua y preparación comunitaria (en curso)
+## M1 — Git, integración continua y preparación comunitaria (completado localmente; CI sin ejecutar: sin remoto, Docker no probado)
+
+> **CI configurada, no ejecutada.** `.github/workflows/ci.yml` existe y sus pasos se han reproducido en local,
+> pero ningún run se ha ejecutado en GitHub (no hay remoto) ni con la imagen `devkitpro/devkitarm:20260610`
+> (Docker no probado).
 
 | Tarea | Estado | Evidencia |
 |---|---|---|
 | Repositorio git y commit inicial de M0 | ✅ | Rama `main`, commit `920e2db`: 32 ficheros de texto revisados, sin binarios, recursos ni credenciales |
 | `.gitignore` y `.gitattributes` completos (imágenes de disco, extraídos, partidas, secretos, salidas; LF) | ✅ | Ficheros en la raíz |
 | Comprobación del aislamiento del core | ✅ | `tools/check_core_isolation.sh`: pasa en el código actual y detecta 2 violaciones inyectadas en una copia temporal (salida 1, anotaciones `::error`) |
-| Workflow de GitHub Actions (aislamiento, pruebas en PC, compilación devkitARM, artefacto) | 🟡 | `.github/workflows/ci.yml`: YAML válido y pasos reproducidos en local con devkitPro de WSL (0 warnings, cabecera `3DSX`, 40/0 en las pruebas). **No se ha ejecutado en GitHub** (no hay remoto) ni con la imagen `devkitpro/devkitarm:20260610` (Docker parado en local) |
+| Workflow de GitHub Actions (aislamiento, pruebas en PC, compilación devkitARM, artefacto): **CI configurada, no ejecutada** | 🟡 | `.github/workflows/ci.yml`: YAML válido y pasos reproducidos en local con devkitPro de WSL (0 warnings, cabecera `3DSX`, 40/0 en las pruebas). **No se ha ejecutado en GitHub** (no hay remoto) ni con la imagen `devkitpro/devkitarm:20260610` (Docker parado en local) |
 | CONTRIBUTING.md, README, docs/BUILDING.md, docs/ASSETS_POLICY.md y plantilla de PR | ✅ | Ficheros creados o actualizados |
 | Análisis de licencias | ✅ | `docs/legal/LICENSING_ANALYSIS.md` |
 | Licencia MIT del código propio | ✅ | `LICENSE` y cabeceras SPDX en los ficheros propios. Las partes derivadas de devkitPro 3ds-examples (sin licencia explícita) quedan fuera de MIT y están registradas en `THIRD_PARTY_NOTICES.md` |
 | Referencias de CLAUDE.md §5 | ✅ | Pokemon-XD-Decomp como principal y TeamOrre como secundaria, con las reglas 7 a 10 (no copiar, verificar el matching, documentar la procedencia, no atribuir MIT a código ajeno). **El riesgo de procedencia sigue abierto** |
 | DCO | ✅ | `DCO` (texto literal 1.1), `CONTRIBUTING.md` §8, `tools/check_dco.sh` (probado en un repositorio desechable con Git Bash y Linux) y job `dco` en la CI para pull requests |
-| Commit de M1 | ⬜ | Pendiente de la confirmación del responsable del proyecto tras revisar el diff |
+| Commit de M1 | ✅ | `93d79a1`, firmado con DCO (`Signed-off-by`) |
+| Saneamiento de estado documental y `.gitignore` para M2 (M1.1) | ✅ | Commit M1.1 |
 | Primer run en verde de la CI en GitHub | ⬜ | Requiere crear el repositorio remoto y hacer push (pospuesto por decisión del responsable) |
 | devkitPro 3ds-examples sin licencia explícita | ⬜ | Pedir confirmación a devkitPro o reescribir esas partes |
 
-## M2 — Recursos aportados por el usuario e inventario
+## M2 — En curso
+
+| Sub-fase | Estado | Alcance / evidencia |
+|---|---|---|
+| M2-P0 — Verificación documental y build reproducible | ✅ Cerrado localmente | Build desde cero reproducible: dos compilaciones limpias dan el mismo `xd3ds.3dsx` (158.324 bytes, SHA-256 `d9700f9f2f302bfae3f4f2eb0aa3e68d45a36542011fa53d22cc0e4033c0c40c`). Tests 40/40. Cabecera 3DSX verificada. Aislamiento del core verificado. CI configurada, no ejecutada |
+| M2-P1 | 🔵 En curso | Alcance a definir por el arquitecto del proyecto |
+| M2-P2 — Validación del prototipo en hardware | ⛔ Bloqueado por hardware | Arranque, interfaz, controles y escena 3D en Old 3DS y New 3DS (tareas 🟡 de M0) |
+| M2-P3 — Mediciones en hardware | ⛔ Bloqueado por hardware | Rellenar la tabla de `docs/audit/06_presupuesto_memoria_grafico.md` §5 (hoy vacía) |
+| M2-P4 | ⬜ Pendiente | Alcance a definir por el arquitecto del proyecto |
+
+Trabajo previsto para M2 en la planificación inicial (aún sin asignar a una sub-fase):
 
 - ⬜ `tools/` (Python): verificar la ISO del usuario (`GXXE01`, hash) y extraer FSYS y LZSS a una carpeta local,
   nunca al repositorio.

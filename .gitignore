@@ -60,6 +60,50 @@ tests/build/
 *.gcs
 *.sav
 *.raw
+*.state
+
+# --- M2: generic game-resource formats (added in M1.1) -----------------------
+# Generic containers, Pokemon data and video. XD-specific extensions are listed
+# defensively; that the disc uses each of them is not verified.
+*.dat
+*.bin
+*.pkm
+*.pkx
+*.wzx
+*.gpt1
+*.h4m
+# Audio banks / streams
+*.afc
+*.brsar
+# Images and textures (extracted, converted or previewed)
+*.png
+*.jpg
+*.jpeg
+*.bmp
+*.tga
+*.dds
+*.ktx
+*.gvr
+*.tex
+# Audio
+*.wav
+*.ogg
+*.mp3
+*.flac
+*.aac
+# Models, scenes and fonts (exported or converted)
+*.dae
+*.obj
+*.fbx
+*.gltf
+*.glb
+*.bmd
+*.bdl
+*.bres
+*.bffnt
+# NOTE: a project-owned image or binary (e.g. an original app icon) must be
+# added on purpose with `git add -f <file>` and documented in
+# THIRD_PARTY_NOTICES.md / docs/ASSETS_POLICY.md.
 
 # --- Local folders for user-provided data ------------------------------------
 orig/
@@ -69,6 +113,8 @@ sdmc/
 romfs/
 game/
 decomp_snapshot/
+assets_local/
+resources_local/
 
 # --- Secrets and credentials -------------------------------------------------
 .env
@@ -88,3 +134,22 @@ __pycache__/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# --- Exceptions: project source and documentation always stay trackable -------
+# These negations come last so no resource pattern above can hide them. They do
+# NOT re-include files inside ignored folders (build/, extracted/, user_assets/,
+# decomp_snapshot/, ...): git cannot re-include a file whose parent folder is
+# excluded, which is the intended behaviour.
+!*.c
+!*.h
+!*.md
+!*.sh
+!*.yml
+!*.pica
+!.gitignore
+!.gitattributes
+!/LICENSE
+!/DCO
+!Makefile
+# Generated shader headers stay ignored even though they end in .h.
+*_shbin.h
