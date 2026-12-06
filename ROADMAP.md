@@ -49,10 +49,10 @@ tabla siguen sin verificar en hardware.
 | Sub-fase | Estado | Alcance / evidencia |
 |---|---|---|
 | M2-P0 — Verificación documental y build reproducible | ✅ Cerrado localmente | Build desde cero reproducible: dos compilaciones limpias dan el mismo `xd3ds.3dsx` (158.324 bytes, SHA-256 `d9700f9f2f302bfae3f4f2eb0aa3e68d45a36542011fa53d22cc0e4033c0c40c`). Tests 40/40. Cabecera 3DSX verificada. Aislamiento del core verificado. CI configurada, no ejecutada |
-| M2-P1 | 🔵 En curso | Alcance a definir por el arquitecto del proyecto |
+| M2-P1 — Preparación de despliegue y plantilla de evidencias; sin hardware | 🟡 Hecho localmente, pendiente de evaluación | `docs/M2_DEPLOYMENT.md` (procedimiento y matriz de pruebas) y `docs/audit/07_plantilla_evidencias_M2.md` (plantilla de captura, sin datos) |
 | M2-P2 — Validación del prototipo en hardware | ⛔ Bloqueado por hardware | Arranque, interfaz, controles y escena 3D en Old 3DS y New 3DS (tareas 🟡 de M0) |
 | M2-P3 — Mediciones en hardware | ⛔ Bloqueado por hardware | Rellenar la tabla de `docs/audit/06_presupuesto_memoria_grafico.md` §5 (hoy vacía) |
-| M2-P4 | ⬜ Pendiente | Alcance a definir por el arquitecto del proyecto |
+| M2-P4 — Cierre documental de M2 | ⬜ Pendiente | Rellenar `docs/audit/06` §5 con datos reales (procedentes de las plantillas 07 de M2-P2 y M2-P3), actualizar riesgos y decidir el avance a M3 |
 
 Trabajo previsto para M2 en la planificación inicial (aún sin asignar a una sub-fase):
 
