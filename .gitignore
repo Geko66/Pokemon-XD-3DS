@@ -1,0 +1,90 @@
+# =============================================================================
+# XD-3DS .gitignore
+# Policy: NO game data of any kind may enter this repository (see
+# docs/ASSETS_POLICY.md). The patterns below are a safety net, not a substitute
+# for reviewing what you commit.
+# =============================================================================
+
+# --- Build outputs -----------------------------------------------------------
+build/
+tests/build/
+*.3dsx
+*.smdh
+*.elf
+*.map
+*.lst
+*.o
+*.d
+*.a
+*.shbin
+*_shbin.h
+*.t3x
+
+# --- Disc images and console dumps (commercial, never commit) ----------------
+*.iso
+*.gcm
+*.rvz
+*.wia
+*.wbfs
+*.ciso
+*.gcz
+*.nfs
+*.tgc
+*.nkit.*
+*.3ds
+*.cci
+*.cxi
+*.cia
+*.app
+*.tmd
+*.tik
+*.dol
+*.rel
+
+# --- Files extracted from the game (commercial, never commit) ----------------
+# Archives, textures, models, scripts, messages, audio and video of the game.
+*.fsys
+*.gtx
+*.thp
+*.msg
+*.scd
+*.proj
+*.pool
+*.sdir
+*.samp
+*.adp
+*.dsp
+*.brstm
+# Saves and memory-card images may contain personal data and game data.
+*.gci
+*.gcs
+*.sav
+*.raw
+
+# --- Local folders for user-provided data ------------------------------------
+orig/
+extracted/
+user_assets/
+sdmc/
+romfs/
+game/
+decomp_snapshot/
+
+# --- Secrets and credentials -------------------------------------------------
+.env
+.env.*
+*.pem
+*.key
+*.p12
+credentials*.json
+secrets*.json
+
+# --- Tooling / editors / OS --------------------------------------------------
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

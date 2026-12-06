@@ -1,0 +1,17 @@
+# Normalize text files to LF in the repository so shell scripts, Makefiles and
+# PICA shaders work on the Linux CI runner and in WSL.
+* text=auto eol=lf
+
+*.sh       text eol=lf
+Makefile   text eol=lf
+*.pica     text eol=lf
+*.c        text eol=lf
+*.h        text eol=lf
+*.md       text eol=lf
+*.yml      text eol=lf
+
+# Binary outputs (normally ignored; listed so they are never diffed as text).
+*.3dsx  binary
+*.elf   binary
+*.smdh  binary
+*.png   binary
