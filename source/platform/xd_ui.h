@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 XD-3DS contributors
+ */
 /*
  * xd_ui.h — Debug UI interface (UI / PLATFORM).
  *

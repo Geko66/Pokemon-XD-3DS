@@ -1,12 +1,16 @@
+/* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 XD-3DS contributors
+ */
 /*
  * xd_game_clock.h — Frame delta expressed in "vsync units" (CORE).
  *
- * Evidence (Pokemon-XD-Decomp, src/game/pxdvs/GSAPI/GSgfxM/video.cpp and
- * docs/port/time_reads_summary.md): the original game is time-based. The
- * frame delta it hands to animation, movement, camera, text and fades is
- *     renderTime = (OSGetTime() - lastTime) / (OS_TIMER_CLOCK / vsyncRate)
- * with vsyncRate = 60 (NTSC) or 50 (PAL). So dt == 1.0 at 60 fps and 2.0 in
- * scenes the game locks to 30 fps.
+ * Behaviour being reproduced (documented in docs/audit/01, from a reading of
+ * Pokemon-XD-Decomp GSgfxM/video.cpp and docs/port/time_reads_summary.md;
+ * no decomp code is included here): the original game is time-based. The
+ * frame delta it hands to animation, movement, camera, text and fades is the
+ * elapsed hardware-timer time since the previous finished frame, divided by
+ * the timer time of one video field at 60 Hz (NTSC) or 50 Hz (PAL). So
+ * dt == 1.0 at 60 fps and 2.0 in scenes the game locks to 30 fps.
  *
  * This clock reproduces that contract from a platform microsecond counter so
  * that, when game code is ported, it receives the same kind of value it

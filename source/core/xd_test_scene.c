@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 XD-3DS contributors
+ */
 #include "core/xd_test_scene.h"
 
 #define XD_TWO_PI 6.28318530717958647692f

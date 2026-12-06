@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 XD-3DS contributors
+ */
 /*
  * xd_test_scene.h — State and update logic of the 3D test scene (CORE).
  *

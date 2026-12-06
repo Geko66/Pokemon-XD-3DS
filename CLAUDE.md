@@ -124,9 +124,16 @@ No mezcles lógica del juego con funciones específicas de libctru.
 5. INVESTIGACIÓN DEL CÓDIGO ORIGINAL
 Estudia los siguientes proyectos:
 
-* https://github.com/TeamOrre/xd-decomp
-* https://github.com/imyourhuckleberryponcho/Pokemon-XD-PC-Port
-* https://github.com/devkitPro/libctru
+* https://github.com/imyourhuckleberryponcho/Pokemon-XD-Decomp — decompilación usada por el PC Port;
+  referencia PRINCIPAL de código del juego (CC0; extern/musyx con licencia MIT).
+  PRECAUCIÓN: procedencia NO acreditada (un solo contribuidor; el primer commit añade ~355.000 líneas sin
+  historial previo; porcentajes de matching autodeclarados). Riesgo ABIERTO: ver
+  docs/legal/LICENSING_ANALYSIS.md §2.2.
+* https://github.com/TeamOrre/xd-decomp — decompilación alternativa (CC0); referencia SECUNDARIA para
+  contrastar símbolos, nombres y la demo JP.
+* https://github.com/imyourhuckleberryponcho/Pokemon-XD-PC-Port — referencia de arquitectura, formatos y
+  correcciones de endianness (MIT).
+* https://github.com/devkitPro/libctru — plataforma Nintendo 3DS (zlib).
 
 Utiliza los proyectos como referencias técnicas.
 Antes de reutilizar código:
@@ -137,6 +144,17 @@ Antes de reutilizar código:
 4. Identifica llamadas específicas de GameCube.
 5. Documenta qué partes pueden portarse.
 6. Documenta qué partes deben reimplementarse.
+
+Reglas adicionales para el código de las decompilaciones:
+
+7. No copies código de Pokemon-XD-Decomp (ni de otra decompilación) en el repositorio. Se usa solo como
+   instantánea local de cada desarrollador (decomp_snapshot/, ignorada por git).
+8. Antes de depender de un fichero del decomp, verifica localmente su estado de matching compilándolo con
+   el main.dol del usuario. No confíes en los porcentajes de los README.
+9. Documenta la procedencia de cualquier conocimiento o estructura tomada de un decomp (repositorio, commit,
+   fichero) y mantén abierto el riesgo de procedencia mientras no se acredite el origen del código.
+10. No atribuyas la licencia del proyecto (MIT) a código externo con otra licencia o procedencia incierta;
+    regístralo en THIRD_PARTY_NOTICES.md.
 
 No asumas que una función de GameCube puede ejecutarse directamente en Nintendo 3DS.
 Estudia especialmente:
@@ -213,6 +231,7 @@ Después de programar:
 
 Nunca declares terminado un módulo sin pruebas o evidencias.
 No modifiques varios subsistemas importantes simultáneamente sin justificarlo.
+Todos los commits llevan firma DCO (`git commit -s`, línea `Signed-off-by:`); ver DCO y CONTRIBUTING.md.
 10. PRIMER OBJETIVO
 NO intentes implementar el juego completo inmediatamente.
 Primera misión:

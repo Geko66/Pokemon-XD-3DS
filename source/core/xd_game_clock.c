@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 XD-3DS contributors
+ */
 #include "core/xd_game_clock.h"
 
 void xd_clock_init(XdGameClock *clock, uint32_t vsync_rate_hz, float max_dt_vsync)

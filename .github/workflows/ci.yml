@@ -1,0 +1,133 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 XD-3DS contributors
+# CI for XD-3DS.
+#
+# What this verifies:   the code compiles to xd3ds.3dsx with devkitPro, the
+#                       portable core passes its host unit tests, and the core
+#                       does not depend on libctru/citro3d headers.
+# What this does NOT verify: that the program runs on a Nintendo 3DS. No job
+#                       executes the .3dsx; Old 3DS / New 3DS remain UNVALIDATED
+#                       until someone tests on real hardware (see ROADMAP.md).
+
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Force bash everywhere (the container job would otherwise risk `sh`, where
+# `set -o pipefail` is not available).
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dco:
+    name: DCO sign-off (pull requests)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Check Signed-off-by on every commit of the PR
+        run: |
+          bash tools/check_dco.sh \
+            "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+
+  core-isolation:
+    name: Core isolation (no libctru/citro3d in core)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check platform headers stay in source/platform/3ds
+        run: bash tools/check_core_isolation.sh
+
+  core-tests:
+    name: Core unit tests (host PC)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compiler version
+        run: cc --version | head -n 1
+      - name: Build and run core tests
+        # -Werror is set in tests/Makefile: any warning fails the job.
+        run: |
+          set -o pipefail
+          make -C tests 2>&1 | tee core-tests.log
+      - name: Test summary
+        if: always()
+        run: |
+          {
+            echo "### Core unit tests (host PC)"
+            echo '```'
+            grep -E "core tests:|CHECK failed|error:" core-tests.log || echo "(no test output: build failed before running)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  build-3ds:
+    name: Build xd3ds.3dsx (devkitARM)
+    runs-on: ubuntu-24.04
+    # Official devkitPro image, pinned by date tag for reproducibility.
+    # Bump deliberately and record the new tag in docs/BUILDING.md.
+    container: devkitpro/devkitarm:20260610
+    steps:
+      - uses: actions/checkout@v7
+      - name: Toolchain versions
+        run: |
+          echo "DEVKITPRO=$DEVKITPRO DEVKITARM=$DEVKITARM"
+          "$DEVKITARM/bin/arm-none-eabi-gcc" --version | head -n 1
+          (dkp-pacman -Q 2>/dev/null || pacman -Q 2>/dev/null || true) \
+            | grep -E "^(libctru|citro3d|citro2d|picasso|3dstools|tex3ds|devkitARM) " \
+            | tee toolchain-versions.txt || true
+      - name: Build
+        run: |
+          set -o pipefail
+          make -j"$(nproc)" 2>&1 | tee build.log
+      - name: Fail on compiler warnings
+        run: |
+          if grep -nE "warning:" build.log; then
+            echo "::error::Compiler warnings found in the 3DS build (see lines above)."
+            exit 1
+          fi
+      - name: Verify outputs
+        run: |
+          test -s xd3ds.3dsx || { echo "::error::xd3ds.3dsx was not produced"; exit 1; }
+          test -s xd3ds.smdh || { echo "::error::xd3ds.smdh was not produced"; exit 1; }
+          magic="$(head -c 4 xd3ds.3dsx)"
+          [ "$magic" = "3DSX" ] || { echo "::error::xd3ds.3dsx has wrong magic: '$magic'"; exit 1; }
+          ls -l xd3ds.3dsx xd3ds.smdh xd3ds.elf
+      - name: Build summary
+        if: always()
+        run: |
+          {
+            echo "### 3DS build"
+            echo '```'
+            cat toolchain-versions.txt 2>/dev/null || true
+            ls -l xd3ds.3dsx xd3ds.smdh 2>/dev/null || echo "xd3ds.3dsx not produced"
+            echo '```'
+            echo "> **Not validated on hardware.** CI only compiles; it does not run the .3dsx on Old 3DS or New 3DS."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: xd3ds-${{ github.sha }}
+          path: |
+            xd3ds.3dsx
+            xd3ds.smdh
+            xd3ds.elf
+            build/xd3ds.map
+            build.log
+            toolchain-versions.txt
+          if-no-files-found: error
+          retention-days: 30

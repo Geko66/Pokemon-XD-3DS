@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 XD-3DS contributors
+ */
 /*
  * main.c — Milestone 0 entry point: minimal homebrew that validates the
  * platform layer (hardware detection, input, timing, memory queries), the

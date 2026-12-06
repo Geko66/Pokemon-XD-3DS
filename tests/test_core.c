@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 XD-3DS contributors
+ */
 /*
  * test_core.c — Host unit tests for the platform-independent core.
  * Build and run: `make test` from the project root (or `make` in tests/).

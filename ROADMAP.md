@@ -21,12 +21,22 @@ Regla: un hito solo se cierra con evidencias (compilación, pruebas y mediciones
 **Para cerrar M0:** ejecutar `xd3ds.3dsx` en un Old 3DS y un New 3DS (o, como paso previo, en un emulador como
 Azahar/Lime3DS, que no sustituye al hardware para medir rendimiento) y anotar las mediciones.
 
-## M1 — Infraestructura del repositorio
+## M1 — Git, integración continua y preparación comunitaria (en curso)
 
-- ⬜ Inicializar git y decidir la licencia del código propio (compatible con MIT).
-- ⬜ CI con la imagen Docker oficial `devkitpro/devkitarm`: compilación y pruebas del core en cada cambio.
-- ⬜ CONTRIBUTING.md: estilo de código, regla de las capas y política de recursos.
-- ⬜ Decidir si se añade Pokemon-XD-Decomp como referencia en CLAUDE.md.
+| Tarea | Estado | Evidencia |
+|---|---|---|
+| Repositorio git y commit inicial de M0 | ✅ | Rama `main`, commit `920e2db`: 32 ficheros de texto revisados, sin binarios, recursos ni credenciales |
+| `.gitignore` y `.gitattributes` completos (imágenes de disco, extraídos, partidas, secretos, salidas; LF) | ✅ | Ficheros en la raíz |
+| Comprobación del aislamiento del core | ✅ | `tools/check_core_isolation.sh`: pasa en el código actual y detecta 2 violaciones inyectadas en una copia temporal (salida 1, anotaciones `::error`) |
+| Workflow de GitHub Actions (aislamiento, pruebas en PC, compilación devkitARM, artefacto) | 🟡 | `.github/workflows/ci.yml`: YAML válido y pasos reproducidos en local con devkitPro de WSL (0 warnings, cabecera `3DSX`, 40/0 en las pruebas). **No se ha ejecutado en GitHub** (no hay remoto) ni con la imagen `devkitpro/devkitarm:20260610` (Docker parado en local) |
+| CONTRIBUTING.md, README, docs/BUILDING.md, docs/ASSETS_POLICY.md y plantilla de PR | ✅ | Ficheros creados o actualizados |
+| Análisis de licencias | ✅ | `docs/legal/LICENSING_ANALYSIS.md` |
+| Licencia MIT del código propio | ✅ | `LICENSE` y cabeceras SPDX en los ficheros propios. Las partes derivadas de devkitPro 3ds-examples (sin licencia explícita) quedan fuera de MIT y están registradas en `THIRD_PARTY_NOTICES.md` |
+| Referencias de CLAUDE.md §5 | ✅ | Pokemon-XD-Decomp como principal y TeamOrre como secundaria, con las reglas 7 a 10 (no copiar, verificar el matching, documentar la procedencia, no atribuir MIT a código ajeno). **El riesgo de procedencia sigue abierto** |
+| DCO | ✅ | `DCO` (texto literal 1.1), `CONTRIBUTING.md` §8, `tools/check_dco.sh` (probado en un repositorio desechable con Git Bash y Linux) y job `dco` en la CI para pull requests |
+| Commit de M1 | ⬜ | Pendiente de la confirmación del responsable del proyecto tras revisar el diff |
+| Primer run en verde de la CI en GitHub | ⬜ | Requiere crear el repositorio remoto y hacer push (pospuesto por decisión del responsable) |
+| devkitPro 3ds-examples sin licencia explícita | ⬜ | Pedir confirmación a devkitPro o reescribir esas partes |
 
 ## M2 — Recursos aportados por el usuario e inventario
 

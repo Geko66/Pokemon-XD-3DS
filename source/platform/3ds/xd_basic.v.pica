@@ -1,3 +1,7 @@
+; Provenance: structure derived from devkitPro 3ds-examples
+; (graphics/gpu/simple_tri/source/vshader.v.pica), which has no explicit
+; license. Not attributed to the project's MIT license; the added modelView
+; transform is Copyright (c) 2026 XD-3DS contributors, MIT. See THIRD_PARTY_NOTICES.md.
 ; xd_basic.v.pica — minimal PICA200 vertex shader for the diagnostic scene.
 ; Transforms position by modelView then projection; passes colour through.
 

@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 XD-3DS contributors
+ */
 /*
  * xd_gfx.h — Graphics backend interface (GRAPHICS / PLATFORM).
  *

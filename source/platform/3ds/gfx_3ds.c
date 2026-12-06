@@ -1,3 +1,10 @@
+/* SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 XD-3DS contributors
+ *
+ * Exception: the DISPLAY_TRANSFER_FLAGS macro below is copied verbatim from
+ * devkitPro 3ds-examples (graphics/gpu/simple_tri), which has no explicit
+ * license; it is NOT covered by the MIT license. See THIRD_PARTY_NOTICES.md.
+ */
 /*
  * gfx_3ds.c — citro3d implementation of xd_gfx.h.
  *

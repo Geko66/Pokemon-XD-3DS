@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 XD-3DS contributors
 # Host unit tests for source/core (portable C, no libctru).
 # Uses the host compiler (gcc/clang), not devkitARM.
 # -m32 is not used by default; run `make M32=1` to also check a 32-bit build

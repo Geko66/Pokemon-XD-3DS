@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 XD-3DS contributors
 # build_wsl.sh — Build the 3DS prototype and run host tests inside Linux/WSL.
 #
 # Usage (from Windows PowerShell):

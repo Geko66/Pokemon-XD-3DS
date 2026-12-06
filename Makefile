@@ -1,3 +1,8 @@
+# Provenance: derived from the devkitPro 3ds-examples Makefile template
+# (graphics/gpu/simple_tri/Makefile), which has no explicit license. The
+# template structure is NOT attributed to the project's MIT license; the
+# XD-3DS modifications are Copyright (c) 2026 XD-3DS contributors, MIT.
+# See THIRD_PARTY_NOTICES.md.
 #---------------------------------------------------------------------------------
 .SUFFIXES:
 #---------------------------------------------------------------------------------
