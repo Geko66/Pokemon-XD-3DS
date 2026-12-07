@@ -78,8 +78,8 @@ en consola sigue pendiente donde corresponda.
   Siguen pendientes la restauración NKit y la comprobación de sus hashes declarados, la integridad
   completa de los recursos, el matching del decomp, los idiomas efectivos (IO-02.4) y las pruebas
   físicas en Old 3DS y New 3DS (M2-P2).
-- 🟡 **IO-02.2 — Inventario y clasificación de archivos.** Completado técnicamente y aprobado por el
-  director técnico, pendiente de verificación final del commit. Inventario FST, cotejo por ruta y
+- ✅ **IO-02.2 — Inventario y clasificación de archivos.** Cerrado formalmente por el director técnico
+  tras la verificación final independiente **PASS** del commit `115b7f4`. Inventario FST, cotejo por ruta y
   contenido y clasificación preliminar de 7.710 archivos de `GXXP01`, `GXXE01` y `GXXJ01`. Auditoría
   independiente **PASS** con reproducción de todos los SHA-256 individuales. L-01 y L-02 corregidos.
   Los manifiestos quedan en coordinación privada. FSYS supera el 99 % del volumen agregado de archivos
@@ -88,7 +88,18 @@ en consola sigue pendiente donde corresponda.
   funcional inferida y los idiomas efectivos requieren más evidencia.
   [Inventario comparado](docs/formats/04_file_inventory.md) ·
   [Clasificación y prioridades](docs/formats/05_resource_classification.md)
-- ⬜ **Pendientes:** IO-02.3, IO-02.4, IO-02.5, IO-03 e IO-04.
+- 🟡 **IO-02.3 — Estructura de FSYS y metadatos de compresión.** Completado técnicamente.
+  Auditoría inicial PASS y reauditoría R1 PASS. El director técnico aprobó la consolidación y el commit,
+  cuya verificación final queda pendiente. El inventario estructural cubre 7.654 contenedores y 25.780
+  miembros de las tres regiones. R1 resolvió L-01 y L-02 al validar el bloque final de `0x20` bytes
+  y reclasificar 749 miembros como Inferido. Se documentó la alineación observada de 32 bytes y el
+  campo `0x1c` sigue identificado como desconocido. Se validaron las cabeceras LZSS.
+  Quedan pendientes la validación del flujo por descompresión, la interpretación de recursos y las
+  pruebas físicas. Los nombres y manifiestos completos permanecen en coordinación privada.
+  [Estructura FSYS](docs/formats/06_fsys_container.md) ·
+  [Compresión](docs/formats/07_fsys_compression_research.md) ·
+  [Inventario de miembros](docs/formats/08_fsys_member_inventory.md)
+- ⬜ **Pendientes:** IO-02.4, IO-02.5, IO-03 e IO-04.
 - ⬜ `tools/` (Python, PC): identificar y verificar la imagen local por región, revisión y hash. Compatibilidad
   futura del extractor con `GXXP01`, `GXXE01` y `GXXJ01`. El port comienza por `GXXP01`. `GXXE01` es la
   referencia prioritaria del decomp con revisión compatible, y `GXXJ01` aporta contraste regional. Extraer
