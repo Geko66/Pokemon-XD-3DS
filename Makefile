@@ -217,6 +217,9 @@ else
 #---------------------------------------------------------------------------------
 $(OUTPUT).3dsx	:	$(OUTPUT).elf $(_3DSXDEPS)
 
+# Keep external buffer reads safe at arbitrary byte offsets on ARM11.
+xd_binary_reader.o: private override CFLAGS += -mno-unaligned-access
+
 $(OFILES_SOURCES) : $(HFILES)
 
 $(OUTPUT).elf	:	$(OFILES)

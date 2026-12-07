@@ -49,14 +49,24 @@ tabla siguen sin verificar en hardware.
 | Sub-fase | Estado | Alcance / evidencia |
 |---|---|---|
 | M2-P0 — Verificación documental y build reproducible | ✅ Cerrado localmente | Build desde cero reproducible: dos compilaciones limpias dan el mismo `xd3ds.3dsx` (158.324 bytes, SHA-256 `d9700f9f2f302bfae3f4f2eb0aa3e68d45a36542011fa53d22cc0e4033c0c40c`). Tests 40/40. Cabecera 3DSX verificada. Aislamiento del core verificado. CI configurada, no ejecutada |
-| M2-P1 — Preparación de despliegue y plantilla de evidencias; sin hardware | 🟡 Hecho localmente, pendiente de evaluación | `docs/M2_DEPLOYMENT.md` (procedimiento y matriz de pruebas) y `docs/audit/07_plantilla_evidencias_M2.md` (plantilla de captura, sin datos) |
-| M2-P1.1 — Saneamiento técnico del profiler y documentación | ✅ Completado técnicamente | devkitARM r68. Core 40/40 en ejecución normal y con ASan/UBSan. Segunda auditoría independiente PASS y aprobación del director técnico con N-01 ratificado. Validación física pendiente. [Binario de referencia](docs/M2_DEPLOYMENT.md#binarios-de-referencia) |
+| M2-P1 — Preparación de despliegue y plantilla de evidencias | ✅ Cerrado técnicamente | Cierre formal por decisión del director técnico. [Procedimiento de despliegue](docs/M2_DEPLOYMENT.md) y [plantilla de captura](docs/audit/07_plantilla_evidencias_M2.md) preparadas. La ejecución en hardware queda en M2-P2 |
+| M2-P1.1 — Saneamiento técnico del profiler y documentación | ✅ Completado técnicamente | devkitARM r68. Core 40/40 en ejecución normal y con ASan/UBSan. Segunda auditoría y verificación final independientes PASS. Aprobación del director técnico con N-01 ratificado. Validación física pendiente. [Binario de referencia](docs/M2_DEPLOYMENT.md#binarios-de-referencia) |
 | M2-P2 — Validación del prototipo en hardware | ⛔ Bloqueado por hardware | Ejecutar el prototipo en Old 3DS y New 3DS y comprobar arranque, interfaz, controles, escena 3D, estabilidad y cierre |
 | M2-P3 — Registro de mediciones y evidencias | ⛔ Bloqueado por hardware | Registrar las lecturas, condiciones y evidencias por consola y sesión en copias de `docs/audit/07_plantilla_evidencias_M2.md` |
 | M2-P4 — Cierre documental de M2 | ⬜ Pendiente | Consolidar los resultados de M2-P3 en `docs/audit/06_presupuesto_memoria_grafico.md` §5, actualizar los riesgos y decidir el siguiente hito |
 
-Trabajo previsto para M2 en la planificación inicial (aún sin asignar a una sub-fase):
+Trabajo de implementación de M2 que puede avanzar en paralelo a las pruebas físicas. La validación final
+en consola sigue pendiente donde corresponda.
 
+- ✅ **IO-01 — Lector binario portable en memoria.** Completado técnicamente y aprobado por el director
+  técnico. Auditoría técnica y documental **PASS**, con 273 comprobaciones del proyecto y 2.336.042
+  comprobaciones independientes sin fallos. El lector está compilado y probado en PC. La compilación para
+  Nintendo 3DS genera el objeto del lector, cuyas funciones se descartan del ejecutable hasta que tenga
+  un consumidor. La validación en un host big-endian sigue pendiente.
+  Prueba física pendiente en Old 3DS y New 3DS con posiciones pares e impares, ambos órdenes de bytes,
+  enteros de 8, 16, 32 y 64 bits, buffers truncados y conservación del cursor y de las salidas ante fallos.
+  [Contrato y compilación](docs/BUILDING.md#6-lector-binario-portable) ·
+  [Prueba futura en consola](docs/M2_DEPLOYMENT.md#prueba-futura-del-lector-binario-io-01)
 - ⬜ `tools/` (Python): verificar la ISO del usuario (`GXXE01`, hash) y extraer FSYS y LZSS a una carpeta local,
   nunca al repositorio.
 - ⬜ Inventario: modelos (vértices, huesos y lotes), texturas por formato GX, etapas TEV y tamaños de audio.

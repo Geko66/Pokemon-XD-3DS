@@ -77,3 +77,46 @@ práctica que el core no depende de la plataforma.
    30 días.
 
 La CI **no ejecuta** el programa. Un run en verde no valida Old 3DS ni New 3DS.
+
+## 6. Lector binario portable
+
+`XdBinaryReader` toma prestado un buffer y mantiene un cursor en bytes. El llamador mantiene la memoria
+legible e inmutable durante el uso e indica su tamaño real. Las lecturas de enteros ensamblan los bytes
+en el orden indicado por `_be` o `_le`, con independencia de la alineación del buffer y del orden del host.
+`read_u8` consume un byte. Los desplazamientos y las lecturas pueden dejar el cursor justo al final.
+
+Las operaciones devuelven `true` si tienen éxito. Un fallo conserva el cursor y las salidas. Como excepción,
+una inicialización inválida invalida el lector suministrado. Usa `NULL` como buffer solo para un tamaño de
+cero. Las consultas y las lecturas de enteros requieren salidas no nulas. Las copias positivas requieren un
+destino válido, capacidad suficiente y memoria separada del buffer de entrada y del lector. Una copia de cero
+bytes sobre un lector válido acepta cualquier capacidad y un destino nulo. La validez real de los punteros y
+el tamaño de sus regiones de memoria son responsabilidad del llamador.
+
+Este ejemplo lee el entero sintético `0x1234` desde la posición 1.
+
+```c
+#include "core/xd_binary_reader.h"
+
+bool read_synthetic_word(uint16_t *word)
+{
+    const unsigned char sample[] = {0xa5, 0x12, 0x34};
+    XdBinaryReader reader;
+    return xd_binary_reader_init(&reader, sample, sizeof(sample)) &&
+           xd_binary_reader_skip(&reader, 1) &&
+           xd_binary_reader_read_u16_be(&reader, word);
+}
+```
+
+Los Makefiles de PC y 3DS compilan el módulo mediante sus reglas existentes para `source/core/*.c`.
+En 3DS, la regla de `xd_binary_reader.o` añade `-mno-unaligned-access` solo a ese objeto. Con devkitARM r68
+(GCC 16.1.0), `arm-none-eabi-objdump -dr build/xd_binary_reader.o` mostró que las lecturas de 16 bits
+pasaron de `ldrh` sobre el buffer a dos `ldrb`. Las siete funciones de lectura de enteros del objeto
+resultante cargan el buffer mediante `ldrb`. La copia llama a `memcpy` de newlib, cuya ruta para punteros
+desalineados también usa cargas de byte. La alineación natural sigue aplicando a la estructura del lector y a
+las salidas tipadas del llamador. El coste de `uintmax_t` en ARM11 y la validación en consola quedan
+pendientes. [Prueba futura del lector en consola](M2_DEPLOYMENT.md#prueba-futura-del-lector-binario-io-01)
+
+En 3DS se genera `build/xd_binary_reader.o`. El enlazador descarta sus funciones del ELF del prototipo hasta
+que tengan un consumidor. Las pruebas de PC enlazan y ejercitan el lector.
+El lector trabaja sobre memoria y puede compartirse con futuros lectores de formatos y con el extractor de
+PC. Las capas que los usen serán responsables de cargar los bytes y validar la estructura de cada formato.

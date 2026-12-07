@@ -193,6 +193,13 @@ donde se guardan: depende de la versión, así que compruébalo en tu consola.
 5. Transcribe las lecturas de las fotos a una copia de la plantilla 07 y registra allí las condiciones y las
    referencias a las evidencias. La consolidación en el documento 06 corresponde a M2-P4.
 
+### Prueba futura del lector binario (IO-01)
+
+Cuando el lector tenga un punto de ejecución en consola, probar en Old 3DS y New 3DS con buffers sintéticos.
+Ejercitar posiciones pares e impares, enteros de 8, 16, 32 y 64 bits y ambos órdenes de bytes en los enteros
+multibyte. Para buffers truncados, comprobar el retorno de error y que el cursor, el valor de salida y el
+destino de copia conservan sus valores. Registrar el resultado por consola. Prueba pendiente.
+
 ## 10. Matriz de pruebas
 
 Estados: **PASS / FAIL / BLOCKED / N/A / sin probar**.

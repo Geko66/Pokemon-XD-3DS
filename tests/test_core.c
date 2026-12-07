@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "core/xd_binary_reader.h"
 #include "core/xd_game_clock.h"
 #include "core/xd_input.h"
 #include "core/xd_profiler.h"
@@ -215,6 +216,233 @@ static void test_scene_controls(void)
     CHECK(s.cube_count == 1 && s.auto_rotate);
 }
 
+static void check_binary_cursor(const XdBinaryReader *reader, size_t position, size_t remaining)
+{
+    size_t actual = SIZE_MAX;
+    CHECK(xd_binary_reader_position(reader, &actual) && actual == position);
+    actual = SIZE_MAX;
+    CHECK(xd_binary_reader_remaining(reader, &actual) && actual == remaining);
+}
+
+static void test_binary_initialization(void)
+{
+    const unsigned char data[] = {0x12, 0x34};
+    XdBinaryReader reader = {0};
+    size_t output = SIZE_MAX;
+    uint8_t byte = 0xff;
+
+    CHECK(!xd_binary_reader_position(&reader, &output) && output == SIZE_MAX);
+    CHECK(!xd_binary_reader_init(NULL, data, sizeof(data)));
+    CHECK(xd_binary_reader_init(&reader, data, sizeof(data)));
+    check_binary_cursor(&reader, 0, sizeof(data));
+    CHECK(xd_binary_reader_skip(&reader, 1));
+
+    CHECK(!xd_binary_reader_init(&reader, NULL, 1));
+    CHECK(!xd_binary_reader_position(&reader, &output) && output == SIZE_MAX);
+    CHECK(!xd_binary_reader_remaining(&reader, &output) && output == SIZE_MAX);
+    CHECK(!xd_binary_reader_seek(&reader, 0));
+    CHECK(!xd_binary_reader_skip(&reader, 0));
+    CHECK(!xd_binary_reader_read_u8(&reader, &byte) && byte == 0xff);
+    CHECK(!xd_binary_reader_copy(&reader, NULL, 0, 0));
+
+    CHECK(xd_binary_reader_init(&reader, data, sizeof(data)));
+    check_binary_cursor(&reader, 0, sizeof(data));
+}
+
+static void test_binary_empty(void)
+{
+    XdBinaryReader reader;
+    uint8_t byte = 0xa5;
+
+    CHECK(xd_binary_reader_init(&reader, NULL, 0));
+    check_binary_cursor(&reader, 0, 0);
+    CHECK(xd_binary_reader_seek(&reader, 0));
+    CHECK(xd_binary_reader_skip(&reader, 0));
+    CHECK(xd_binary_reader_copy(&reader, NULL, 0, 0));
+    CHECK(!xd_binary_reader_seek(&reader, 1));
+    CHECK(!xd_binary_reader_skip(&reader, 1));
+    CHECK(!xd_binary_reader_read_u8(&reader, &byte) && byte == 0xa5);
+    CHECK(!xd_binary_reader_copy(&reader, &byte, sizeof(byte), 1) && byte == 0xa5);
+    check_binary_cursor(&reader, 0, 0);
+
+    CHECK(xd_binary_reader_init(&reader, &byte, 0));
+    check_binary_cursor(&reader, 0, 0);
+    CHECK(xd_binary_reader_copy(&reader, NULL, 5, 0));
+}
+
+static void test_binary_consecutive_reads(void)
+{
+    /* All multibyte reads start at odd offsets. */
+    _Alignas(uint64_t) const unsigned char data[] = {
+        0xa5,
+        0x80, 0x01,
+        0x80, 0x23, 0x45, 0x67,
+        0x80, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef,
+        0x02, 0x80,
+        0x76, 0x54, 0x32, 0x80,
+        0xfe, 0xdc, 0xba, 0x98, 0x76, 0x54, 0x32, 0x80,
+    };
+    XdBinaryReader reader;
+    uint8_t byte = 0;
+    uint16_t word = 0;
+    uint32_t dword = 0;
+    uint64_t qword = 0;
+
+    CHECK(xd_binary_reader_init(&reader, data, sizeof(data)));
+    CHECK(xd_binary_reader_read_u8(&reader, &byte) && byte == 0xa5);
+    check_binary_cursor(&reader, 1, sizeof(data) - 1);
+    CHECK(xd_binary_reader_read_u16_be(&reader, &word) && word == 0x8001);
+    check_binary_cursor(&reader, 3, sizeof(data) - 3);
+    CHECK(xd_binary_reader_read_u32_be(&reader, &dword) && dword == UINT32_C(0x80234567));
+    check_binary_cursor(&reader, 7, sizeof(data) - 7);
+    CHECK(xd_binary_reader_read_u64_be(&reader, &qword) && qword == UINT64_C(0x8023456789abcdef));
+    check_binary_cursor(&reader, 15, sizeof(data) - 15);
+    CHECK(xd_binary_reader_read_u16_le(&reader, &word) && word == 0x8002);
+    check_binary_cursor(&reader, 17, sizeof(data) - 17);
+    CHECK(xd_binary_reader_read_u32_le(&reader, &dword) && dword == UINT32_C(0x80325476));
+    check_binary_cursor(&reader, 21, sizeof(data) - 21);
+    CHECK(xd_binary_reader_read_u64_le(&reader, &qword) && qword == UINT64_C(0x8032547698badcfe));
+    check_binary_cursor(&reader, sizeof(data), 0);
+    CHECK(!xd_binary_reader_read_u8(&reader, &byte) && byte == 0xa5);
+    check_binary_cursor(&reader, sizeof(data), 0);
+}
+
+static void check_binary_uniform_values(uint8_t fill, uint64_t expected)
+{
+    unsigned char data[29];
+    memset(data, fill, sizeof(data));
+    XdBinaryReader reader;
+    uint8_t byte = (uint8_t)~expected;
+    uint16_t word = (uint16_t)~expected;
+    uint32_t dword = (uint32_t)~expected;
+    uint64_t qword = ~expected;
+
+    CHECK(xd_binary_reader_init(&reader, data, sizeof(data)));
+    CHECK(xd_binary_reader_read_u8(&reader, &byte) && byte == (uint8_t)expected);
+    CHECK(xd_binary_reader_read_u16_be(&reader, &word) && word == (uint16_t)expected);
+    CHECK(xd_binary_reader_read_u32_be(&reader, &dword) && dword == (uint32_t)expected);
+    CHECK(xd_binary_reader_read_u64_be(&reader, &qword) && qword == expected);
+    CHECK(xd_binary_reader_read_u16_le(&reader, &word) && word == (uint16_t)expected);
+    CHECK(xd_binary_reader_read_u32_le(&reader, &dword) && dword == (uint32_t)expected);
+    CHECK(xd_binary_reader_read_u64_le(&reader, &qword) && qword == expected);
+    check_binary_cursor(&reader, sizeof(data), 0);
+}
+
+static void test_binary_truncated_reads(void)
+{
+    const unsigned char data[9] = {0};
+    XdBinaryReader reader;
+    CHECK(xd_binary_reader_init(&reader, data, sizeof(data)));
+
+    for (size_t available = 0; available < sizeof(uint64_t); ++available) {
+        const size_t start = sizeof(data) - available;
+        uint8_t byte = UINT8_MAX;
+        uint16_t word = UINT16_MAX;
+        uint32_t dword = UINT32_MAX;
+        uint64_t qword = UINT64_MAX;
+
+        CHECK(xd_binary_reader_seek(&reader, start));
+        if (available < sizeof(byte)) {
+            CHECK(!xd_binary_reader_read_u8(&reader, &byte) && byte == UINT8_MAX);
+            check_binary_cursor(&reader, start, available);
+        }
+        if (available < sizeof(word)) {
+            CHECK(!xd_binary_reader_read_u16_be(&reader, &word) && word == UINT16_MAX);
+            check_binary_cursor(&reader, start, available);
+            CHECK(!xd_binary_reader_read_u16_le(&reader, &word) && word == UINT16_MAX);
+            check_binary_cursor(&reader, start, available);
+        }
+        if (available < sizeof(dword)) {
+            CHECK(!xd_binary_reader_read_u32_be(&reader, &dword) && dword == UINT32_MAX);
+            check_binary_cursor(&reader, start, available);
+            CHECK(!xd_binary_reader_read_u32_le(&reader, &dword) && dword == UINT32_MAX);
+            check_binary_cursor(&reader, start, available);
+        }
+        CHECK(!xd_binary_reader_read_u64_be(&reader, &qword) && qword == UINT64_MAX);
+        check_binary_cursor(&reader, start, available);
+        CHECK(!xd_binary_reader_read_u64_le(&reader, &qword) && qword == UINT64_MAX);
+        check_binary_cursor(&reader, start, available);
+    }
+}
+
+static void test_binary_navigation(void)
+{
+    const unsigned char data[] = {0x12, 0x34, 0x56};
+    XdBinaryReader reader;
+    CHECK(xd_binary_reader_init(&reader, data, sizeof(data)));
+    CHECK(xd_binary_reader_seek(&reader, 1));
+    CHECK(!xd_binary_reader_seek(&reader, SIZE_MAX));
+    CHECK(!xd_binary_reader_skip(&reader, SIZE_MAX));
+    CHECK(!xd_binary_reader_skip(&reader, sizeof(data)));
+    check_binary_cursor(&reader, 1, 2);
+    CHECK(xd_binary_reader_skip(&reader, 2));
+    check_binary_cursor(&reader, sizeof(data), 0);
+    CHECK(xd_binary_reader_skip(&reader, 0));
+    CHECK(!xd_binary_reader_seek(&reader, sizeof(data) + 1));
+    check_binary_cursor(&reader, sizeof(data), 0);
+    CHECK(xd_binary_reader_seek(&reader, 0));
+    check_binary_cursor(&reader, 0, sizeof(data));
+}
+
+static void test_binary_copy(void)
+{
+    const unsigned char input[] = {0x12, 0x34, 0x56, 0x78};
+    const unsigned char initial[] = {0xcc, 0xdd, 0xee, 0xff};
+    const unsigned char expected[] = {0x34, 0x56, 0x78, 0xff};
+    unsigned char dest[sizeof(initial)];
+    memcpy(dest, initial, sizeof(dest));
+    XdBinaryReader reader;
+    CHECK(xd_binary_reader_init(&reader, input, sizeof(input)));
+    CHECK(xd_binary_reader_skip(&reader, 1));
+
+    CHECK(!xd_binary_reader_copy(&reader, dest, 2, 3));
+    CHECK(memcmp(dest, initial, sizeof(dest)) == 0);
+    check_binary_cursor(&reader, 1, 3);
+    CHECK(!xd_binary_reader_copy(&reader, dest, sizeof(dest), sizeof(dest)));
+    CHECK(memcmp(dest, initial, sizeof(dest)) == 0);
+    check_binary_cursor(&reader, 1, 3);
+    CHECK(!xd_binary_reader_copy(&reader, dest, sizeof(dest), SIZE_MAX));
+    CHECK(memcmp(dest, initial, sizeof(dest)) == 0);
+    CHECK(xd_binary_reader_copy(&reader, dest, sizeof(dest), 0));
+    CHECK(memcmp(dest, initial, sizeof(dest)) == 0);
+    check_binary_cursor(&reader, 1, 3);
+
+    CHECK(xd_binary_reader_copy(&reader, dest, 3, 3));
+    CHECK(memcmp(dest, expected, sizeof(dest)) == 0);
+    check_binary_cursor(&reader, sizeof(input), 0);
+    CHECK(xd_binary_reader_copy(&reader, NULL, 0, 0));
+    check_binary_cursor(&reader, sizeof(input), 0);
+}
+
+static void test_binary_null_pointers(void)
+{
+    const unsigned char input[8] = {0};
+    XdBinaryReader reader;
+    size_t count = SIZE_MAX;
+    uint8_t byte = UINT8_MAX;
+
+    CHECK(!xd_binary_reader_position(NULL, &count) && count == SIZE_MAX);
+    CHECK(!xd_binary_reader_remaining(NULL, &count) && count == SIZE_MAX);
+    CHECK(!xd_binary_reader_seek(NULL, 0));
+    CHECK(!xd_binary_reader_skip(NULL, 0));
+    CHECK(!xd_binary_reader_read_u8(NULL, &byte) && byte == UINT8_MAX);
+    CHECK(!xd_binary_reader_copy(NULL, &byte, sizeof(byte), 1) && byte == UINT8_MAX);
+    CHECK(!xd_binary_reader_copy(NULL, NULL, 0, 0));
+
+    CHECK(xd_binary_reader_init(&reader, input, sizeof(input)));
+    CHECK(!xd_binary_reader_position(&reader, NULL));
+    CHECK(!xd_binary_reader_remaining(&reader, NULL));
+    CHECK(!xd_binary_reader_read_u8(&reader, NULL));
+    CHECK(!xd_binary_reader_read_u16_be(&reader, NULL));
+    CHECK(!xd_binary_reader_read_u32_be(&reader, NULL));
+    CHECK(!xd_binary_reader_read_u64_be(&reader, NULL));
+    CHECK(!xd_binary_reader_read_u16_le(&reader, NULL));
+    CHECK(!xd_binary_reader_read_u32_le(&reader, NULL));
+    CHECK(!xd_binary_reader_read_u64_le(&reader, NULL));
+    CHECK(!xd_binary_reader_copy(&reader, NULL, 1, 1));
+    check_binary_cursor(&reader, 0, sizeof(input));
+}
+
 int main(void)
 {
     test_clock_first_tick_is_one_frame();
@@ -228,6 +456,15 @@ int main(void)
     test_profiler();
     test_scene_rate_independence();
     test_scene_controls();
+    test_binary_initialization();
+    test_binary_empty();
+    test_binary_consecutive_reads();
+    check_binary_uniform_values(0, 0);
+    check_binary_uniform_values(UINT8_MAX, UINT64_MAX);
+    test_binary_truncated_reads();
+    test_binary_navigation();
+    test_binary_copy();
+    test_binary_null_pointers();
 
     printf("core tests: %d checks, %d failures\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;
