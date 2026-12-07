@@ -45,7 +45,7 @@ grabaciones de partidas reproducidas frame a frame y combates y gráficos compar
 | Tarjeta de memoria | CARD API | Emulación de tarjeta y conversores GCI/Dolphin | La lógica de formato es reutilizable; el backend se sustituye por ficheros en la SD |
 | Entrada | PAD (stick, C-stick, gatillos analógicos) | SDL3 + reasignación | HID de 3DS: sin gatillos analógicos y sin C-stick en Old 3DS |
 | Vídeo | 640×480 (VI/XFB) | Resolución libre, panorámico, 60 fps | 400×240 en la pantalla superior + 320×240 en la inferior; la interfaz necesita adaptación |
-| Temporización | dt en unidades de vsync; escenas a 30 fps | Mismo contrato (`game_clock.cpp`, `vi_clock.cpp`) | Mismo contrato: implementado ya en `source/core/xd_game_clock.c` |
+| Temporización | El decomp describe un delta referido a `vsyncRate` y límites de presentación en algunas escenas. Los 30 fps que cita la referencia quedan por verificar según versión, región y modo de vídeo | Referencia configurable (`game_clock.cpp`, `vi_clock.cpp`) | El core convierte el tiempo transcurrido en unidades de una referencia nominal. El prototipo usa 60 Hz. La temporización de cada versión del juego requiere la verificación descrita en [el análisis de la decompilación](01_analisis_decompilacion.md#3-datos-técnicos-extraídos-del-código-con-evidencia) |
 
 ## 3. Lo que el PC Port demuestra (evidencia útil para 3DS)
 

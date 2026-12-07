@@ -22,8 +22,8 @@ extern "C" {
 #endif
 
 typedef struct XdGpuStats {
-    float drawing_ms;     /* citro3d C3D_GetDrawingTime(): GPU time of last frame */
-    float processing_ms;  /* citro3d C3D_GetProcessingTime(): CPU time building it */
+    float drawing_ms;     /* C3D_GetDrawingTime(): elapsed from queue start to completion callback */
+    float processing_ms;  /* citro3d C3D_GetProcessingTime(): elapsed command build time */
     float cmdbuf_usage;   /* citro3d C3D_GetCmdBufUsage(): 0..1 */
     uint32_t triangles;   /* triangles submitted in the last frame */
     uint32_t draw_calls;  /* draw calls in the last frame */
@@ -33,7 +33,7 @@ typedef struct XdGpuStats {
 bool xd_gfx_init(void);
 void xd_gfx_shutdown(void);
 
-/* Renders one frame of the test scene on the top screen (blocks on vsync). */
+/* Renders one frame on the top screen, with display sync and GPU queue waits. */
 void xd_gfx_render_test_scene(const XdTestScene *scene);
 
 void xd_gfx_get_stats(XdGpuStats *out);

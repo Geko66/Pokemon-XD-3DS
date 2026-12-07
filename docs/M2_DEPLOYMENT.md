@@ -19,13 +19,22 @@ Este proyecto **no** explica cómo instalar un CFW ni distribuye software de ter
 | CFW | Una consola con CFW instalado siguiendo una guía reconocida por la comunidad (normalmente Luma3DS) [D]. Anota la versión: aparece en el menú de configuración de Luma3DS, que se abre pulsando **Select al arrancar** [V: README de Luma3DS] |
 | Homebrew Launcher | Necesario para lanzar `.3dsx` [D]. En las instalaciones habituales con Luma3DS se abre desde la propia consola (por ejemplo `boot.3dsx` en la raíz de la SD) [D] |
 | FBI u otro instalador de CIA | **No hace falta en M2:** el prototipo se distribuye como `.3dsx`, no como `.cia` [V: el Makefile solo genera `.3dsx`] |
-| Tarjeta SD | Con espacio libre para un fichero de unos 155 KiB (`xd3ds.3dsx`, 158.324 bytes en el build de referencia [V]). Anota la capacidad, la clase y el espacio libre |
+| Tarjeta SD | Con espacio libre para `xd3ds.3dsx` (unos 155 KiB en los builds de referencia). Anota la capacidad, la clase y el espacio libre |
 | PC | Para compilar o descargar el `.3dsx`, calcular su SHA-256 y, opcionalmente, enviarlo por red con `3dslink` |
 
-Build de referencia en la fecha de este documento [V]: commit `f65be9f` o posterior, sin cambios en `source/`;
-`xd3ds.3dsx` de 158.324 bytes, SHA-256
-`d9700f9f2f302bfae3f4f2eb0aa3e68d45a36542011fa53d22cc0e4033c0c40c`. Si compilas otro commit, el hash será
-otro: regístralo en la plantilla.
+### Binarios de referencia
+
+| Hito | Artefacto | Tamaño (bytes) | SHA-256 | Compilador |
+|---|---|---:|---|---|
+| M2-P0 (histórico) | `xd3ds.3dsx` | 158.324 | `d9700f9f2f302bfae3f4f2eb0aa3e68d45a36542011fa53d22cc0e4033c0c40c` | devkitARM r68 (GCC 16.1.0) |
+| M2-P1.1 (referencia actual) | `xd3ds.3dsx` | 158.324 | `4b4bd2115469453b4f1b2f434d6b977e8ae30cb4646314a10177159558d2b01b` | devkitARM r68 (GCC 16.1.0) |
+
+En M2-P1.1 pasaron las 40 comprobaciones del core tanto en ejecución normal como con ASan y UBSan. La
+compilación terminó sin avisos ni errores. La segunda auditoría independiente obtuvo **PASS** y el director
+técnico aprobó M2-P1.1 y ratificó el cambio N-01 de [los objetivos de fps](audit/05_arquitectura.md#4-perfiles-de-hardware).
+Las pruebas físicas en Old 3DS y New 3DS siguen pendientes.
+
+Registra en la plantilla el commit y el hash del binario que vas a ejecutar.
 
 ## 2. Obtener el binario y su hash en el PC
 
@@ -93,15 +102,32 @@ Si la pantalla queda negra, se cuelga o vuelve al launcher, anótalo como incide
 | `CPU nom. : … Hz` | Frecuencia **nominal** (constante de libctru), **no medida** |
 | `Frame : avg … ms (… fps)` | Media de los últimos 120 frames; FPS calculados a partir de esa media |
 | `min … max … ms` | Mínimo y máximo de los últimos 120 frames |
-| `dt vsync` | Delta del frame en unidades de vsync (1,00 ≈ 60 fps) |
-| `CPU update` / `CPU render` | Media de CPU por sección (ventana de 30 frames). `render` engloba toda la llamada de dibujado de citro3d, incluida su espera de sincronización, así que no es CPU "pura" |
-| `GPU draw … build …` | Último frame: tiempo de GPU y tiempo de CPU construyendo comandos (citro3d) |
+| `dt vsync` | Delta del bucle en unidades de la referencia nominal de 60 Hz. Un delta de 1,00 equivale a un intervalo de aproximadamente 16,67 ms |
+| `Elapsed update` / `Elapsed render` | Tiempo transcurrido medio de la última ventana completa de 30 frames. `update` abarca la lectura de entrada y la actualización de la escena. `render` abarca toda la llamada de renderizado, incluidas las esperas y el envío de comandos |
+| `GPU` | Tiempo transcurrido de la última cola de comandos completada, hasta la notificación de fin (`C3D_GetDrawingTime`) |
+| `Cmd build` | Intervalo de preparación de comandos de citro3d (`C3D_GetProcessingTime`), desde después de las esperas de inicio hasta el cierre de la lista de comandos |
 | `Cmdbuf : …% … tris … calls` | Uso del command buffer, triángulos y lotes del último frame |
 | `App mem : usada / total KiB` | Región APPLICATION (`osGetMemRegionUsed` / `osGetMemRegionSize`) |
 | `Linear` / `VRAM` | KiB libres de memoria lineal y de VRAM |
 | `Heap use` | Heap de newlib en uso |
 | `Pad`, `Stick`, `C-stick`, `Touch` | Entrada actual (ver la plantilla §5) |
 | `Cubes`, `auto-rot` | Estado de la escena |
+
+En citro3d 1.7.1, `C3D_FrameBegin(C3D_FRAME_SYNCDRAW)` espera a la sincronización vertical y a que termine
+la cola anterior antes de arrancar el contador de preparación. `C3D_FrameEnd(0)` cierra ese contador antes
+del vaciado de caché, la preparación de la transferencia de pantalla y el lanzamiento de la cola.
+[Inicio del frame](https://github.com/devkitPro/citro3d/blob/9f21cf7b380ce6f9e01a0420f19f0763e5443ca7/source/renderqueue.c#L163-L177) ·
+[Cierre y envío](https://github.com/devkitPro/citro3d/blob/9f21cf7b380ce6f9e01a0420f19f0763e5443ca7/source/renderqueue.c#L197-L240)
+
+El contador `GPU` arranca justo antes de ejecutar la cola y termina en el callback de finalización. Abarca
+la limpieza del framebuffer, los comandos gráficos 3D, la transferencia al framebuffer de pantalla y la
+latencia hasta que se atiende la notificación de fin. El tiempo de dibujo 3D por separado y la ocupación
+efectiva de la GPU requieren medidas específicas.
+[Fin de la cola](https://github.com/devkitPro/citro3d/blob/9f21cf7b380ce6f9e01a0420f19f0763e5443ca7/source/renderqueue.c#L44-L50) ·
+[Limpieza y transferencia](https://github.com/devkitPro/citro3d/blob/9f21cf7b380ce6f9e01a0420f19f0763e5443ca7/source/framebuffer.c#L71-L100)
+
+`Elapsed render` es una media de 30 frames. `Cmd build` y `GPU` son lecturas puntuales que pueden
+corresponder a frames distintos entre sí y respecto a esa ventana.
 
 Controles [V]: **A** activa o desactiva la rotación · **B** reinicia la vista · **Circle Pad** rota ·
 **L/R** acercan y alejan · **Arriba/Abajo** duplican o reducen los cubos (de 1 a 64) · **START+SELECT** cierra la app.
@@ -158,13 +184,14 @@ donde se guardan: depende de la versión, así que compruébalo en tu consola.
 5. Deja la app 10 minutos con auto-rotación y anota cualquier incidencia.
 6. Cierra con START+SELECT.
 
-**M2-P3 — Mediciones (por modelo):**
+**M2-P3 — Registro de mediciones y evidencias (por consola y sesión):**
 
 1. Arranca y fotografía el HUD de inmediato (memoria "al arrancar").
 2. Con 1 cubo, espera 3 s y haz al menos 3 fotos separadas unos 10 s.
 3. Con 64 cubos, igual.
 4. Tras unos 10 minutos, fotografía la memoria ("tras la prueba").
-5. Transcribe a la plantilla **solo** lo que se lee en las fotos.
+5. Transcribe las lecturas de las fotos a una copia de la plantilla 07 y registra allí las condiciones y las
+   referencias a las evidencias. La consolidación en el documento 06 corresponde a M2-P4.
 
 ## 10. Matriz de pruebas
 

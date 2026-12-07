@@ -16,10 +16,13 @@
 | ARAM (sobre todo audio) | 16 MiB | [D] |
 | EFB / caché de texturas en la GPU | 2 MiB / 1 MiB | [D] |
 | Resolución | 640×480 | [D] |
-| Ritmo de frames | El campo, el mapa del mundo, las demos de movimientos y los menús de script se fijan a 30 fps; dt en unidades de vsync | [V] `docs/port/time_reads_summary.md` del decomp |
+| Cadencia de presentación | La referencia describe límites de presentación en el campo, el mapa del mundo, las demos de movimientos y los menús de script. La cadencia efectiva queda por comprobar | [D] `docs/port/time_reads_summary.md` del decomp |
 
-**Consecuencia importante:** el objetivo de 30 fps de CLAUDE.md coincide con el ritmo original de las escenas de
-campo. Es un objetivo de fidelidad, no una rebaja.
+Si se presenta una imagen nueva cada dos VSync, un modo de vídeo con VSync a 60 Hz da 30 fps y uno con VSync
+a 50 Hz da 25 fps. Esas cifras se deducen de esa condición. Para caracterizar la temporización original hay
+que identificar la versión, la región y el modo de vídeo, y comprobar por escena la frecuencia de VSync, la
+frecuencia de presentación y la frecuencia de actualización de la lógica. Los 30 fps de CLAUDE.md son un
+objetivo técnico provisional para el port. [Criterios de verificación](01_analisis_decompilacion.md#3-datos-técnicos-extraídos-del-código-con-evidencia)
 
 ## 2. Lo que ofrece la 3DS
 
@@ -59,7 +62,8 @@ En New 3DS (124 MiB [D]) hay margen holgado.
 
 Lo que se sabe sin medir:
 - La pantalla superior tiene **96.000 píxeles** frente a **307.200** de 640×480: unas 3,2 veces menos relleno.
-- Presupuesto de frame: **33,3 ms a 30 fps** (escenas de campo) y **16,7 ms a 60 fps**.
+- Presupuesto por imagen presentada a cadencia uniforme: **40,0 ms a 25 fps**, **33,3 ms a 30 fps** y
+  **16,7 ms a 60 fps**.
 - VRAM: 6 MiB [V]. Tras los render targets (≈ 750 KiB) quedan unos 5 MiB para texturas calientes; el resto va a
   memoria lineal.
 
@@ -68,16 +72,26 @@ Lo que **no** se sabe y no voy a inventar:
 - Complejidad de las escenas del juego (vértices, lotes de dibujado y etapas TEV por escena).
 
 **Plan de medición:**
-1. **Prototipo M0 (ya disponible):** muestra en la pantalla inferior el tiempo de GPU (`C3D_GetDrawingTime`), el
-   tiempo de CPU construyendo el frame (`C3D_GetProcessingTime`), el uso del command buffer, los triángulos y
-   lotes, los fps mínimos/medios/máximos, la CPU por sección y la memoria (aplicación, lineal, VRAM y heap).
-   Prueba de carga: Arriba/Abajo duplica o reduce los cubos (1→64). Ejecutarlo en Old 3DS y New 3DS y
-   anotar los resultados en la tabla del apartado 5.
+1. **Prototipo M0 (ya disponible):** muestra el tiempo de la última cola de GPU completada, el tiempo de
+   preparación de comandos, el uso del command buffer, los triángulos y lotes, el tiempo de frame
+   (mínimo, medio y máximo), los fps derivados de la media, los tiempos transcurridos por sección y la memoria.
+   Con Arriba/Abajo se varía la carga entre 1 y 64 cubos. Durante M2-P3, las lecturas de Old 3DS y New 3DS
+   se registran en copias de [la plantilla 07](07_plantilla_evidencias_M2.md) por consola y sesión.
 2. **M2 (inventario de recursos):** contar vértices, texturas por formato y etapas TEV de cada modelo del disco
    del usuario, con una herramienta de PC.
 3. **M6:** benchmark con una sala real del juego renderizada con el traductor GX→PICA.
 
-## 5. Tabla de mediciones (pendiente de rellenar con hardware real)
+**Investigación pendiente**
+
+- **I-01 (M6).** Medir el coste del vaciado completo de la caché del heap lineal que `C3D_FrameEnd(0)`
+  solicita por frame. [Vaciado de caché en citro3d 1.7.1](https://github.com/devkitPro/citro3d/blob/9f21cf7b380ce6f9e01a0420f19f0763e5443ca7/source/renderqueue.c#L207-L216)
+- **I-03.** Comprobar en ARM11 si la lectura del contador `u64` puede coincidir con una escritura del
+  callback y observar un valor parcial. Investigar también la correspondencia por frame entre el
+  tiempo de cola, el intervalo de preparación de comandos y la media de render. [Actualización en el callback](https://github.com/devkitPro/citro3d/blob/9f21cf7b380ce6f9e01a0420f19f0763e5443ca7/source/renderqueue.c#L44-L50) · [Contador en libctru 2.7.0](https://github.com/devkitPro/libctru/blob/v2.7.0/libctru/include/3ds/os.h#L134-L139)
+
+## 5. Consolidación de mediciones (M2-P4, pendiente)
+
+La tabla se rellenará en M2-P4 con los resultados de hardware registrados en M2-P3.
 
 | Medida | Old 3DS | New 3DS | Fecha / quién | Lanzador |
 |---|---|---|---|---|
@@ -86,4 +100,4 @@ Lo que **no** se sabe y no voy a inventar:
 | Lineal libre (KiB) | — | — | | |
 | VRAM libre (KiB) | — | — | | |
 | Frame medio con 1 cubo (ms) | — | — | | |
-| GPU con 64 cubos (ms) | — | — | | |
+| Tiempo de cola de GPU con 64 cubos (ms) | — | — | | |

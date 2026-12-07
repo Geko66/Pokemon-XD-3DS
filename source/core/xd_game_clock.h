@@ -4,17 +4,12 @@
 /*
  * xd_game_clock.h — Frame delta expressed in "vsync units" (CORE).
  *
- * Behaviour being reproduced (documented in docs/audit/01, from a reading of
- * Pokemon-XD-Decomp GSgfxM/video.cpp and docs/port/time_reads_summary.md;
- * no decomp code is included here): the original game is time-based. The
- * frame delta it hands to animation, movement, camera, text and fades is the
- * elapsed hardware-timer time since the previous finished frame, divided by
- * the timer time of one video field at 60 Hz (NTSC) or 50 Hz (PAL). So
- * dt == 1.0 at 60 fps and 2.0 in scenes the game locks to 30 fps.
- *
- * This clock reproduces that contract from a platform microsecond counter so
- * that, when game code is ported, it receives the same kind of value it
- * received on GameCube. It is pure C with no platform dependency.
+ * One unit is 1 / vsync_rate_hz seconds. At a 60 Hz reference, intervals of
+ * 1/60 s and 1/30 s produce deltas of 1.0 and 2.0, respectively. The caller
+ * supplies the reference and the timestamps. Display synchronization,
+ * presentation and the cadence of logic updates are handled by the caller.
+ * The prototype uses a 60 Hz reference. See docs/audit/01 for what must be
+ * verified before choosing a reference for an original game version.
  */
 #ifndef XD_CORE_GAME_CLOCK_H
 #define XD_CORE_GAME_CLOCK_H
@@ -29,7 +24,7 @@ extern "C" {
 typedef struct XdGameClock {
     uint64_t last_us;       /* timestamp of the previous tick */
     uint64_t frame_count;   /* number of ticks after the first */
-    uint32_t vsync_rate_hz; /* 60 (NTSC) or 50 (PAL) */
+    uint32_t vsync_rate_hz; /* nominal reference used to scale elapsed time */
     float max_dt_vsync;     /* clamp (e.g. after suspend/home menu) */
     bool started;
 } XdGameClock;
@@ -38,7 +33,7 @@ void xd_clock_init(XdGameClock *clock, uint32_t vsync_rate_hz, float max_dt_vsyn
 
 /*
  * Advances the clock to now_us and returns the elapsed time in vsync units,
- * clamped to [0, max_dt_vsync]. The first call returns 1.0 (one nominal frame)
+ * clamped to [0, max_dt_vsync]. The first call returns 1.0 (one nominal period)
  * because there is no previous timestamp to measure against.
  */
 float xd_clock_tick(XdGameClock *clock, uint64_t now_us);

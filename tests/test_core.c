@@ -42,12 +42,12 @@ static void test_clock_60fps_and_30fps(void)
     xd_clock_tick(&c, 0);
     /* 1/60 s = 16666.67 us -> 1.0 vsync */
     CHECK_NEAR(xd_clock_tick(&c, 16667), 1.0, 1e-3);
-    /* 1/30 s -> 2.0 vsync (the game's locked-30 scenes) */
+    /* 1/30 s -> 2.0 vsync units at a 60 Hz reference. */
     CHECK_NEAR(xd_clock_tick(&c, 16667 + 33333), 2.0, 1e-3);
     CHECK(c.frame_count == 2);
 }
 
-static void test_clock_pal_rate(void)
+static void test_clock_50hz_reference(void)
 {
     XdGameClock c;
     xd_clock_init(&c, 50, 4.0f);
@@ -219,7 +219,7 @@ int main(void)
 {
     test_clock_first_tick_is_one_frame();
     test_clock_60fps_and_30fps();
-    test_clock_pal_rate();
+    test_clock_50hz_reference();
     test_clock_clamp_and_reset();
     test_clock_large_timestamps();
     test_pad_edges();

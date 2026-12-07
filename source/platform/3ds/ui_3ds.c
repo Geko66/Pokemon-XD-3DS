@@ -60,9 +60,9 @@ void xd_ui_draw_debug(const XdDebugInfo *info)
     printf("dt vsync : %4.2f\x1b[K\n", info->dt_vsync);
     for (uint32_t i = 0; i < info->prof->section_count; ++i) {
         const XdProfSection *s = &info->prof->sections[i];
-        printf("CPU %-6s: %5.2f ms\x1b[K\n", s->name, s->avg_us / 1000.0f);
+        printf("Elapsed %-6s: %5.2f ms\x1b[K\n", s->name, s->avg_us / 1000.0f);
     }
-    printf("GPU draw : %5.2f ms  build %5.2f ms\x1b[K\n",
+    printf("GPU %5.2f ms  Cmd build %5.2f ms\x1b[K\n",
            info->gpu->drawing_ms, info->gpu->processing_ms);
     printf("Cmdbuf   : %3.0f%%  %lu tris %lu calls\x1b[K\n", info->gpu->cmdbuf_usage * 100.0f,
            (unsigned long)info->gpu->triangles, (unsigned long)info->gpu->draw_calls);

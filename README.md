@@ -57,7 +57,8 @@ Controles del prototipo: **A** activa o desactiva la rotación · **B** reinicia
 **L/R** acercan y alejan · **Arriba/Abajo** cambian el número de cubos (prueba de carga) ·
 **START+SELECT** sale.
 
-La pantalla inferior muestra el perfil de hardware, los fps, los tiempos de CPU y GPU, la memoria y la entrada.
+La pantalla inferior muestra el perfil de hardware, los fps, los tiempos transcurridos por sección, los
+tiempos de GPU y de preparación de comandos, la memoria y la entrada.
 Si lo pruebas en una consola, anota los valores (ver [CONTRIBUTING.md](CONTRIBUTING.md) §6).
 
 ## Contribuir

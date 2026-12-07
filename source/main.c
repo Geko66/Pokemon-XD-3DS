@@ -40,6 +40,7 @@ int main(int argc, char **argv)
     xd_ui_init();
 
     XdGameClock clock;
+    /* Nominal reference for the delta. The scene updates once per loop iteration. */
     xd_clock_init(&clock, 60u, CLOCK_MAX_DT_VSYNC);
 
     XdProfiler prof;
@@ -87,7 +88,7 @@ int main(int argc, char **argv)
         xd_prof_end(&prof, prof_update, xd_platform_time_us());
 
         xd_prof_begin(&prof, prof_render, xd_platform_time_us());
-        xd_gfx_render_test_scene(&scene);  /* waits for vsync */
+        xd_gfx_render_test_scene(&scene);  /* elapsed time includes display and queue waits */
         xd_prof_end(&prof, prof_render, xd_platform_time_us());
 
         xd_prof_end_frame(&prof);

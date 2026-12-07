@@ -26,6 +26,8 @@ Fecha: 2026-12-06. Alcance: análisis de las referencias, viabilidad, arquitectu
    TEV de GX (16 etapas e indirectas) a las 6 etapas del PICA200; (c) presupuesto de memoria en Old 3DS
    (estimación de 55–70 MiB frente a 64 MiB [D]); (d) audio sin intérprete del DSP. A favor: NDSP reproduce
    DSP-ADPCM de GameCube de forma nativa [V].
-5. **30 fps es el ritmo original** de las escenas de campo del juego (bloqueo a 30 fps documentado en el decomp).
+5. **30 fps es un objetivo técnico provisional para el campo.** La frecuencia de presentación, la de VSync y
+   la de actualización de la lógica del juego original se deben verificar por versión, región y modo de vídeo.
+   [Temporización y presupuesto gráfico](06_presupuesto_memoria_grafico.md#1-lo-que-usa-el-juego-original-gamecube)
 6. **Prototipo M0:** compila con devkitARM r68 y libctru 2.7.0 y genera `xd3ds.3dsx`. Las pruebas unitarias del
    core pasan en el PC (40 comprobaciones, 0 fallos). **Todavía no se ha ejecutado en consola ni en emulador.**

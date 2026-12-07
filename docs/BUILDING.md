@@ -58,8 +58,8 @@ práctica que el core no depende de la plataforma.
 
 1. Copia `xd3ds.3dsx` a `sdmc:/3ds/` y ábrelo desde el Homebrew Launcher, o usa `3dslink xd3ds.3dsx` (la
    consola debe estar en modo de recepción con Y en el Homebrew Launcher).
-2. Anota los valores de la pantalla inferior en la tabla de `docs/audit/06_presupuesto_memoria_grafico.md` §5,
-   indicando el modelo de consola, la fecha y el lanzador.
+2. Registra las lecturas de la pantalla inferior en una [copia de la plantilla 07](audit/07_plantilla_evidencias_M2.md)
+   según [el procedimiento de M2](M2_DEPLOYMENT.md). Incluye el modelo de consola, la fecha y el lanzador.
 3. Un emulador (Azahar, Lime3DS, ...) sirve para comprobar que arranca, **pero no para medir rendimiento ni
    memoria**: sus resultados no se anotan como mediciones de hardware.
 

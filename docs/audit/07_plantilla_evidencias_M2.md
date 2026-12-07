@@ -2,8 +2,9 @@
 
 > **No rellenar con estimaciones. Si no se mide, dejar ‘—’ y marcar como pendiente.**
 >
-> - Una copia de esta plantilla **por consola y por sesión de prueba**. Guarda las copias rellenas fuera de este
->   fichero (por ejemplo `docs/evidence/M2/<fecha>_<modelo>.md`) y deja esta plantilla vacía.
+> - Registra las comprobaciones de M2-P2 y las mediciones y evidencias de M2-P3 en una copia **por consola y
+>   por sesión de prueba**. Guarda cada copia en un archivo aparte (por ejemplo
+>   `docs/evidence/M2/<fecha>_<modelo>.md`) y deja esta plantilla vacía.
 > - Los resultados de un emulador **no** se registran como hardware. Si se usa uno, indícalo en "Entorno" y
 >   marca todas las métricas como "emulador, no válido para M2-P3".
 > - Un modelo no se da por bueno por lo que haga el otro: Old 3DS y New 3DS se registran por separado.
@@ -63,40 +64,44 @@ Estado de esta copia: **plantilla vacía (sin datos)**.
 Lo que el HUD muestra realmente (`source/platform/3ds/ui_3ds.c`), para no registrar datos que no existen:
 
 - **Frame:** media, mínimo y máximo en ms sobre los últimos 120 frames, y FPS calculados a partir de la media.
-- **CPU `update` / `render`:** solo la **media** de cada ventana de 30 frames. El HUD **no** da mínimo ni máximo.
-- **GPU draw / build:** valor del **último frame** (`C3D_GetDrawingTime` / `C3D_GetProcessingTime`). No hay
-  media, mínimo ni máximo.
+- **`Elapsed update` / `Elapsed render`:** media del tiempo transcurrido en la última ventana completa de
+  30 frames. `render` incluye las esperas de sincronización. El HUD solo da la media.
+- **`GPU`:** tiempo transcurrido de la última cola de comandos completada (`C3D_GetDrawingTime`). Incluye
+  limpieza del framebuffer, comandos gráficos 3D, transferencia a pantalla y latencia hasta la notificación
+  de fin. El tiempo de dibujo 3D por separado y la ocupación efectiva de la GPU requieren medidas específicas.
+- **`Cmd build`:** última lectura del intervalo de preparación de comandos (`C3D_GetProcessingTime`).
+- Las lecturas puntuales `GPU` y `Cmd build` pueden corresponder a frames distintos entre sí y respecto a
+  la ventana de `Elapsed render`.
 - **Memoria:** región APPLICATION usada/total, memoria lineal libre, VRAM libre y heap en uso, en KiB.
 - **CPU nom.:** frecuencia **nominal** (constante de libctru según el perfil), **no medida**.
 - El texto se refresca cada 10 frames.
 
-Si un campo no lo da el HUD, escribir "— (no disponible en el HUD M0)". Los valores mínimo y máximo
-"observados" a lo largo de varias fotos se anotan en "Observaciones" como observación, no como medida
-estadística.
+Usa «Lectura puntual» para las métricas que se muestran sin estadísticas. «N/A» indica que el HUD carece de
+ese campo y «—» identifica una lectura pendiente. Anota en «Observaciones» las variaciones entre fotos.
 
 ### 4.1 Con 1 cubo
 
-| Métrica | Mín | Media | Máx | Nº de fotos o lecturas |
-|---|---|---|---|---|
-| Frame (ms) | — | — | — | — |
-| FPS (según el HUD, a partir de la media) | — (no disponible) | — | — (no disponible) | — |
-| CPU `update` (ms) | — (no disponible en el HUD M0) | — | — (no disponible en el HUD M0) | — |
-| CPU `render` (ms) | — (no disponible en el HUD M0) | — | — (no disponible en el HUD M0) | — |
-| GPU draw (ms, último frame) | — | — | — | — |
-| GPU build (ms, último frame) | — | — | — | — |
-| Cmdbuf (%) | — | — | — | — |
+| Métrica | Mín | Media | Máx | Lectura puntual | Nº de fotos o lecturas |
+|---|---|---|---|---|---|
+| Frame (ms) | — | — | — | N/A | — |
+| FPS (según el HUD, a partir de la media) | N/A | — | N/A | N/A | — |
+| `Elapsed update` (ms) | N/A | — | N/A | N/A | — |
+| `Elapsed render` (ms) | N/A | — | N/A | N/A | — |
+| `GPU` (ms transcurridos de la última cola completada) | N/A | N/A | N/A | — | — |
+| `Cmd build` (ms, última lectura) | N/A | N/A | N/A | — | — |
+| Cmdbuf (%) | N/A | N/A | N/A | — | — |
 
 ### 4.2 Con 64 cubos (Arriba hasta el máximo)
 
-| Métrica | Mín | Media | Máx | Nº de fotos o lecturas |
-|---|---|---|---|---|
-| Frame (ms) | — | — | — | — |
-| FPS (según el HUD, a partir de la media) | — (no disponible) | — | — (no disponible) | — |
-| CPU `update` (ms) | — (no disponible en el HUD M0) | — | — (no disponible en el HUD M0) | — |
-| CPU `render` (ms) | — (no disponible en el HUD M0) | — | — (no disponible en el HUD M0) | — |
-| GPU draw (ms, último frame) | — | — | — | — |
-| GPU build (ms, último frame) | — | — | — | — |
-| Cmdbuf (%) / triángulos / lotes | — | — | — | — |
+| Métrica | Mín | Media | Máx | Lectura puntual | Nº de fotos o lecturas |
+|---|---|---|---|---|---|
+| Frame (ms) | — | — | — | N/A | — |
+| FPS (según el HUD, a partir de la media) | N/A | — | N/A | N/A | — |
+| `Elapsed update` (ms) | N/A | — | N/A | N/A | — |
+| `Elapsed render` (ms) | N/A | — | N/A | N/A | — |
+| `GPU` (ms transcurridos de la última cola completada) | N/A | N/A | N/A | — | — |
+| `Cmd build` (ms, última lectura) | N/A | N/A | N/A | — | — |
+| Cmdbuf (%) / triángulos / lotes | N/A | N/A | N/A | — | — |
 
 ### 4.3 Memoria (lectura al arrancar y tras la prueba)
 

@@ -2,14 +2,14 @@
  * Copyright (c) 2026 XD-3DS contributors
  */
 /*
- * xd_profiler.h — Lightweight CPU section profiler and frame statistics (CORE).
+ * xd_profiler.h — Elapsed section times and frame statistics (CORE).
  *
  * Platform-independent: the caller supplies microsecond timestamps (on 3DS
- * they come from svcGetSystemTick via the platform layer). No allocation:
- * all storage is fixed-size and lives inside the structs.
+ * they come from svcGetSystemTick via the platform layer). Elapsed intervals
+ * include any waits within the measured section. All storage is fixed-size.
  *
- * GPU timings are NOT measured here; the graphics backend reports them
- * (citro3d C3D_GetDrawingTime / C3D_GetProcessingTime) through XdGpuStats.
+ * The graphics backend supplies its own command build and GPU queue timings
+ * through XdGpuStats.
  */
 #ifndef XD_CORE_PROFILER_H
 #define XD_CORE_PROFILER_H
@@ -42,7 +42,7 @@ void xd_frame_stats_init(XdFrameStats *stats);
 void xd_frame_stats_push(XdFrameStats *stats, uint32_t frame_us);
 void xd_frame_stats_summarize(const XdFrameStats *stats, XdFrameSummary *out);
 
-/* Named CPU sections, accumulated per frame and averaged over a window. */
+/* Named elapsed intervals, accumulated per frame and averaged over a window. */
 typedef struct XdProfSection {
     const char *name;      /* static string, not owned */
     uint64_t begin_us;

@@ -47,10 +47,17 @@ Módulos de juego relevantes (`src/game/pxdvs/app/`): `fight` (combate), `fight/
 | Arena de memoria del juego en retail | Desde el final de `.sbss2` (0x804EFD84) hasta `OSSetArenaHi(0x817ED780)`: **≈ 19,0 MiB** | `src/game/main.cpp:81-85` |
 | Memoria principal emulada en el PC Port | MEM1 = 0x01800000 (24 MiB) | PC Port `platform/sdk/gc_memory.cpp:247` |
 | ARAM | Se inicializa con `ARInit(aramMemArray, 2)` y `ARQSetChunkSize(0x8000)`; se usa sobre todo para audio | `src/game/main.cpp:125-128` |
-| Temporización | El juego se basa en el tiempo, no en frames: `dt = (OSGetTime() - last) / (OS_TIMER_CLOCK / vsyncRate)`, con `vsyncRate` = 60 (NTSC) o 50 (PAL). dt = 1,0 a 60 fps y 2,0 en escenas fijadas a 30 fps | `GSgfxM/video.cpp:298, 800-802`; `docs/port/time_reads_summary.md` (359 lecturas de reloj revisadas) |
+| Temporización | Según la lectura del decomp, el delta expresa el tiempo transcurrido entre lecturas del reloj en múltiplos de un periodo nominal. Con una referencia de 60 Hz, intervalos de 1/60 s y 1/30 s dan 1,0 y 2,0 | `GSgfxM/video.cpp:298, 800-802`; `docs/port/time_reads_summary.md` (359 lecturas de reloj revisadas) |
 | Punteros en enteros de 32 bits | 97 sitios donde un puntero pasa por un `u32`/`s32`, y 737 filas en `u32ptr_slots.tsv` | `docs/port/ptr_in_u32.md`, `docs/port/u32ptr_slots.tsv` |
 | Hilos | `GSthread`: cambio cooperativo de tareas (el PC Port usa corrutinas con 24 tareas y pilas de 512 KiB, más una principal de 4 MiB) | PC Port `engine/gs/gsthread_coro_posix.cpp` |
 | Adaptaciones para ports ya incluidas en el decomp | Macro `PC_PTR(...)` para direcciones fijas de GameCube | `src/game/main.cpp:78` |
+
+**Verificación pendiente para la integración.** Identificar la versión, la región y el modo de vídeo activo
+de la copia original. Contrastar la lectura del código con el comportamiento observado y registrar por
+separado la frecuencia de presentación (imágenes nuevas por segundo), la sincronización del render con el
+refresco vertical de la salida de vídeo y la cadencia de actualización de la lógica. Para determinar la
+frecuencia de simulación hacen falta evidencias del comportamiento, además de la región. La referencia de
+60 Hz del prototipo escala el delta de la escena de prueba, que se actualiza una vez por vuelta del bucle.
 
 ## 4. Calidad y riesgos de la decompilación
 

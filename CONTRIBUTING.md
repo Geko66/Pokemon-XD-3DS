@@ -71,9 +71,11 @@ Detalles de compilación y pruebas: [docs/BUILDING.md](docs/BUILDING.md).
 
 ## 6. Mediciones en hardware
 
-Las mediciones son bienvenidas aunque no programes. Ejecuta el `.3dsx` del artefacto de CI y rellena la tabla de
-`docs/audit/06_presupuesto_memoria_grafico.md` §5 indicando modelo de consola, fecha, lanzador y versión
-(commit). Indica también si el resultado viene de un emulador.
+Las mediciones son bienvenidas aunque no programes. Ejecuta el `.3dsx` y registra el modelo de consola, la
+fecha, el lanzador, el commit y las lecturas en una copia de
+[la plantilla de evidencias](docs/audit/07_plantilla_evidencias_M2.md), según
+[el procedimiento de M2](docs/M2_DEPLOYMENT.md). Si usas un emulador, indícalo en la plantilla. Durante
+M2-P4 se consolidarán los resultados de hardware en `docs/audit/06_presupuesto_memoria_grafico.md` §5.
 
 ## 7. Licencia de las contribuciones
 

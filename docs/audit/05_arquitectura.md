@@ -67,7 +67,7 @@ Correspondencia con los subsistemas de CLAUDE.md §4:
 |---|---|---|
 | CPU | 268 MHz [V: `SYSCLOCK_ARM11`] | 804 MHz + L2 con `osSetSpeedupEnable(true)` [V: lo activa el prototipo] |
 | Núcleos | Núcleo 0 para el juego; núcleo 1 limitado y compartido con el sistema [D] | Núcleo 2 adicional para trabajo auxiliar (audio, descompresión) [D] |
-| Objetivo de fps | Viabilidad de 30 fps estables (CLAUDE.md §8) | 30 fps con más margen; 60 fps solo donde el juego original los use |
+| Objetivo de fps | Evaluar la viabilidad de 30 fps estables como objetivo provisional (CLAUDE.md §8) | Evaluar el mismo objetivo con el margen del hardware. Considerar 60 fps donde lo respalde la cadencia original verificada para la versión y el modo de vídeo |
 | 3D estereoscópico | Desactivado | Opcional: duplica el coste de dibujado |
 | Calidad | Texturas reducidas si hace falta; partículas según el presupuesto | Texturas a resolución completa |
 | Memoria de aplicación | La reporta el prototipo (`osGetMemRegionSize`) [M] | Ídem [M] |
