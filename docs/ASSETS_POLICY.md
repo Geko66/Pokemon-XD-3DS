@@ -32,10 +32,17 @@ siempre `git status` y `git diff --cached` antes de hacer commit.
 
 ## 3. Cómo obtendrá cada usuario los recursos (diseño previsto, hito M2)
 
-1. El usuario aporta su propia copia del juego (USA, `GXXE01`), obtenida legalmente.
-2. Una herramienta de `tools/` comprobará el hash de la imagen y extraerá o convertirá los recursos **en su
-   equipo**, en una carpeta ignorada por git (`user_assets/` o `extracted/`).
+1. El usuario aporta su propia copia del juego, obtenida legalmente. Europa (`GXXP01`) es el objetivo
+   inicial del port. Estados Unidos (`GXXE01`) es la referencia prioritaria para contrastar la
+   decompilación cuando la revisión sea compatible. Japón (`GXXJ01`) es referencia regional adicional.
+   Las tres regiones son objetivos de compatibilidad futura del extractor.
+2. Una herramienta de `tools/` para PC identificará la región y revisión, y comprobará el hash con
+   referencias compatibles cuando estén disponibles. Extraerá o convertirá los recursos **en el equipo
+   del usuario**, en una carpeta ignorada por git (`user_assets/` o `extracted/`).
 3. El resultado se copia a la tarjeta SD del usuario (`sdmc:/3ds/xd3ds/`). No se distribuye.
+
+El proyecto utilizará un único motor. Las diferencias regionales se resolverán mediante datos,
+configuraciones o adaptaciones justificadas. [Estrategia regional](formats/03_regional_disc_comparison.md)
 
 Tener una copia del juego **no autoriza** a redistribuir sus recursos ni versiones transformadas de ellos.
 

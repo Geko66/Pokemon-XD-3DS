@@ -34,9 +34,15 @@ SDK, para que el código del juego no cambie.
  │ platform/  interfaces (xd_platform.h, xd_gfx.h, xd_ui.h, ...)  ← INICIADO │
  │   3ds/     única capa que incluye <3ds.h> y <citro3d.h>                   │
  └───────────────────────────────────────────────────────────────────────────┘
- tools/  (Python, en PC): verificar la ISO del usuario (hash GXXE01), extraer FSYS, convertir
+ tools/  (Python, en PC): identificar región y revisión, verificar la imagen, extraer FSYS, convertir
          texturas a formatos PICA, empaquetar en sdmc:/3ds/xd3ds/  — los recursos nunca entran en git
 ```
+
+**Alcance regional actualizado (2026-12-07, IO-02.1-R1).** El diseño de E/S prevé una vista lógica común
+para ISO y CISO con IO-01. El extractor futuro contempla `GXXP01`, `GXXE01` y `GXXJ01`. El port arranca
+por `GXXP01` con un único motor y diferencias regionales gestionadas mediante datos, configuraciones o
+adaptaciones justificadas. La referencia de verificación del decomp conserva su alcance por región y
+revisión. [Comparación regional](../formats/03_regional_disc_comparison.md)
 
 Correspondencia con los subsistemas de CLAUDE.md §4:
 

@@ -149,8 +149,14 @@ Reglas adicionales para el código de las decompilaciones:
 
 7. No copies código de Pokemon-XD-Decomp (ni de otra decompilación) en el repositorio. Se usa solo como
    instantánea local de cada desarrollador (decomp_snapshot/, ignorada por git).
-8. Antes de depender de un fichero del decomp, verifica localmente su estado de matching compilándolo con
-   el main.dol del usuario. No confíes en los porcentajes de los README.
+8. Antes de depender de un fichero del decomp, identifica la región y revisión de cada referencia
+   y del ejecutable utilizado, verifica su compatibilidad y comprueba localmente su matching
+   compilándolo frente al main.dol de una copia legítima de esa misma región y revisión aportada por
+   el propietario. No afirmes matching entre versiones incompatibles. Registra toda equivalencia
+   sin comprobar como no verificada. Solo un fichero cuyo matching se haya verificado puede adoptarse
+   como base de implementación verificada. Mantén las garantías de procedencia y la auditoría
+   independiente. Excluye código de procedencia dudosa y trata los porcentajes de los README como
+   declaraciones sin verificar.
 9. Documenta la procedencia de cualquier conocimiento o estructura tomada de un decomp (repositorio, commit,
    fichero) y mantén abierto el riesgo de procedencia mientras no se acredite el origen del código.
 10. No atribuyas la licencia del proyecto (MIT) a código externo con otra licencia o procedencia incierta;

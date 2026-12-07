@@ -3,6 +3,13 @@
 Fecha de la auditoría: 2026-12-06. Las cifras salen de clones superficiales (`git clone --depth 1`) hechos
 ese día. Los conteos son reproducibles con los comandos del apéndice.
 
+**Nota de alcance (2026-12-07, IO-02.1-R1).** Los resultados de esta auditoría conservan el alcance de
+las configuraciones indicadas, principalmente `GXXE01`. La demo `NXXJ01` y la edición japonesa comercial
+`GXXJ01` tienen identificadores distintos. `GXXP01` es el objetivo inicial del port. `GXXE01` es la
+referencia prioritaria para contrastar el decomp con un ejecutable de revisión compatible. Las cabeceras
+verificadas en R1 acreditan la región y revisión declaradas de cada disco. El matching y la equivalencia
+de ejecutables siguen pendientes. [Comparación regional](../formats/03_regional_disc_comparison.md)
+
 ## 1. Hallazgo principal: hay dos decompilaciones, y el PC Port usa la otra
 
 | | TeamOrre/xd-decomp (citada en CLAUDE.md) | imyourhuckleberryponcho/Pokemon-XD-Decomp |

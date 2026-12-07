@@ -67,8 +67,22 @@ en consola sigue pendiente donde corresponda.
   enteros de 8, 16, 32 y 64 bits, buffers truncados y conservación del cursor y de las salidas ante fallos.
   [Contrato y compilación](docs/BUILDING.md#6-lector-binario-portable) ·
   [Prueba futura en consola](docs/M2_DEPLOYMENT.md#prueba-futura-del-lector-binario-io-01)
-- ⬜ `tools/` (Python): verificar la ISO del usuario (`GXXE01`, hash) y extraer FSYS y LZSS a una carpeta local,
-  nunca al repositorio.
+- 🟡 **IO-02.1 — Disco GameCube, CISO y metadatos NKit.** Completado técnicamente y aprobado por el
+  director técnico. Reauditoría independiente **PASS** y L-R1-01 corregido en la regla 8 de
+  `CLAUDE.md`. Pendiente de verificación final del commit.
+  Incluye la investigación de la cabecera GameCube, las especificaciones FST y CISO, la
+  identificación de NKit v2 y la comparación preliminar de Europa, Estados Unidos y Japón.
+  [Disco y FST](docs/formats/01_gamecube_disc.md) · [CISO](docs/formats/02_ciso_container.md) ·
+  [Comparación regional](docs/formats/03_regional_disc_comparison.md)
+  La revisión 122714 de WiiBrew fue inaccesible al auditor y no se localizó ficha oficial de Redump.
+  Siguen pendientes la restauración NKit y la comprobación de sus hashes declarados, la integridad
+  completa de los recursos, el matching del decomp, los idiomas efectivos (IO-02.4) y las pruebas
+  físicas en Old 3DS y New 3DS (M2-P2).
+- ⬜ **Pendientes:** IO-02.2, IO-02.3, IO-02.4, IO-02.5, IO-03 e IO-04.
+- ⬜ `tools/` (Python, PC): identificar y verificar la imagen local por región, revisión y hash. Compatibilidad
+  futura del extractor con `GXXP01`, `GXXE01` y `GXXJ01`. El port comienza por `GXXP01`. `GXXE01` es la
+  referencia prioritaria del decomp con revisión compatible, y `GXXJ01` aporta contraste regional. Extraer
+  FSYS y LZSS solo a una carpeta local. [Política de recursos](docs/ASSETS_POLICY.md)
 - ⬜ Inventario: modelos (vértices, huesos y lotes), texturas por formato GX, etapas TEV y tamaños de audio.
   **Este inventario sustituye las estimaciones del presupuesto por datos reales.**
 - ⬜ Conversión de texturas a formatos PICA (CMPR→ETC1/RGB565, CI→expansión), con pruebas de ida y vuelta.
