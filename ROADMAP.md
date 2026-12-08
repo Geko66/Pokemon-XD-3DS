@@ -43,8 +43,9 @@ tabla siguen sin verificar en hardware.
 | Primer run en verde de la CI en GitHub | ✅ | [Run 48066233133](https://github.com/Geko66/Pokemon-XD-3DS/actions/runs/48066233133) del estado público anterior a M1-PUB.1 |
 | devkitPro 3ds-examples sin licencia explícita | ⬜ | Pedir confirmación a devkitPro o reescribir esas partes |
 
-- 🟡 **M1-PUB.1 — Sincronización pública y DCO.** Completado técnicamente, pendiente de verificación
-  final independiente. Auditoría **PASS**. L-M1-01 resuelto con la guía de corrección de firmas en
+- ✅ **M1-PUB.1 — Sincronización pública y DCO.** Cerrado formalmente tras la verificación final
+  independiente **PASS** del commit `3c696b262bc15e7feb1dc60c085881399f26040d`.
+  L-M1-01 resuelto con la guía de corrección de firmas en
   [CONTRIBUTING.md §8](CONTRIBUTING.md#8-firma-de-origen-dco). `main` se sincronizó por fast-forward
   con el commit público `48b19fa800c5de8f4a60f88841e783c11d814f79`, con el mismo árbol que el último
   commit técnico. El nuevo control DCO, validado en local, comprueba los merges y registra la excepción
@@ -111,12 +112,19 @@ en consola sigue pendiente donde corresponda.
   `78d99211cd1ad1722912355035bc8844748b43a1`. Auditoría inicial PASS y reauditoría R1 PASS.
   L-01 y L-02 resueltos.
   Se completó el cotejo regional de FST y FSYS dentro del alcance autorizado, con 2.449
-  candidatos lingüísticos y una selección experimental de 17 muestras. El número exacto
-  de flujos LZSS distintos, los recursos lingüísticos internos y la selección en ejecución
-  quedan por verificar.
+  candidatos lingüísticos y una selección experimental de 17 muestras. En ese cierre quedaron
+  por verificar el número exacto de flujos LZSS distintos, los recursos lingüísticos internos
+  y la selección en ejecución.
   [Regiones e idiomas](docs/formats/09_regional_language_research.md) ·
   [Candidatos y plan de validación](docs/formats/10_language_resource_candidates.md)
-- ⬜ **IO-02.4-B — Validación experimental de LZSS.** Pendiente de autorización.
+- 🟡 **IO-02.4-B — Validación experimental de LZSS.** Completado técnicamente, pendiente de
+  verificación final independiente. Auditoría **PASS**. Consolidación autorizada con tres mejoras
+  documentales sobre historial inicial, acceso a la fuente de StarsMmd e identidad de flujos.
+  Las 17 muestras produjeron la longitud declarada, con consumo completo y cero sobrantes.
+  El cotejo byte a byte determinó 11 flujos comprimidos distintos y 11 salidas distintas.
+  Se mantiene provisionalmente la hipótesis de historial inicial a cero. 35 fixtures sintéticos
+  y 2.048 entradas malformadas verificados en PC. [Especificación](docs/formats/11_lzss_algorithm_specification.md) ·
+  [Validación](docs/formats/12_lzss_experimental_validation.md)
 - ⬜ **IO-02.4-C — Recursos lingüísticos y codificaciones.** Pendiente de autorización.
 - ⬜ **Pendientes:** IO-02.5, IO-03 e IO-04.
 - ⬜ `tools/` (Python, PC): identificar y verificar la imagen local por región, revisión y hash. Compatibilidad
