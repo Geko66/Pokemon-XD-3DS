@@ -59,7 +59,7 @@ sin verificar en hardware.
 | M2-P0 — Verificación documental y build reproducible | ✅ Cerrado localmente | Build desde cero reproducible: dos compilaciones limpias dan el mismo `xd3ds.3dsx` (158.324 bytes, SHA-256 `d9700f9f2f302bfae3f4f2eb0aa3e68d45a36542011fa53d22cc0e4033c0c40c`). Tests 40/40. Cabecera 3DSX verificada. Aislamiento del core verificado. CI configurada, no ejecutada |
 | M2-P1 — Preparación de despliegue y plantilla de evidencias | ✅ Cerrado técnicamente | Cierre formal por decisión del director técnico. [Procedimiento de despliegue](docs/M2_DEPLOYMENT.md) y [plantilla de captura](docs/audit/07_plantilla_evidencias_M2.md) preparadas. La ejecución en hardware queda en M2-P2 |
 | M2-P1.1 — Saneamiento técnico del profiler y documentación | ✅ Completado técnicamente | devkitARM r68. Core 40/40 en ejecución normal y con ASan/UBSan. Segunda auditoría y verificación final independientes PASS. Aprobación del director técnico con N-01 ratificado. Validación física pendiente. [Binario de referencia](docs/M2_DEPLOYMENT.md#binarios-de-referencia) |
-| M2-EMU.1 — Validación funcional en Lime3DS | 🟡 Completado técnicamente, pendiente de verificación final | Auditoría independiente **PASS**. Codex y Claude completaron 12/12 casos en New 3DS emulado. Arranque y cierre comprobados también en Old 3DS emulado. L-EMU-01 resuelto documentalmente con una comprobación de memoria pendiente en hardware. [Evidencia funcional](docs/audit/08_emulator_validation.md) |
+| M2-EMU.1 — Validación funcional en Lime3DS | ✅ Cerrado formalmente | Verificación final independiente **PASS** del commit `f41d701b63bcd378bf086d9448cac2f1060113b3` y cierre autorizado por el director técnico. Codex y Claude completaron 12/12 casos en New 3DS emulado. Arranque y cierre comprobados también en Old 3DS emulado. L-EMU-01 resuelto documentalmente con una comprobación de memoria pendiente en hardware. [Evidencia funcional](docs/audit/08_emulator_validation.md) |
 | M2-P2 — Validación del prototipo en hardware | ⛔ Bloqueado por hardware | Ejecutar el prototipo en Old 3DS y New 3DS y comprobar arranque, interfaz, controles, escena 3D, estabilidad, cierre y coherencia de las consultas de memoria de la región de aplicación. [L-EMU-01](docs/audit/08_emulator_validation.md#memoria-de-aplicación-l-emu-01) |
 | M2-P3 — Registro de mediciones y evidencias | ⛔ Bloqueado por hardware | Registrar las lecturas, condiciones y evidencias por consola y sesión en copias de `docs/audit/07_plantilla_evidencias_M2.md` |
 | M2-P4 — Cierre documental de M2 | ⬜ Pendiente | Consolidar los resultados de M2-P3 en `docs/audit/06_presupuesto_memoria_grafico.md` §5, actualizar los riesgos y decidir el siguiente hito |
@@ -140,8 +140,17 @@ en consola sigue pendiente donde corresponda.
   [Mensajes](docs/formats/13_message_resource_specification.md) ·
   [Codificación](docs/formats/14_character_encoding_and_controls.md) ·
   [Requisitos lingüísticos](docs/formats/15_language_system_requirements.md)
-- ⬜ **IO-02.5.** Pendiente de autorización.
-- ⬜ **Pendientes:** IO-03 e IO-04.
+- 🟡 **IO-02.5 — Especificación del extractor de PC.** Completado técnicamente, pendiente de
+  verificación final. Auditoría independiente **PASS**. L-01 a L-04 resueltos mediante el
+  contrato de estabilidad de la fuente, los códigos de salida, la aprobación previa del esquema
+  v1 y la división de IO-03.7. El plan de IO-03 tiene nueve subhitos. La aprobación del
+  proveedor SHA-256 queda como condición de IO-03.7-A.
+  [Arquitectura](docs/formats/16_extractor_architecture.md) ·
+  [Validación y seguridad](docs/formats/17_extractor_validation_and_security.md) ·
+  [CLI y manifiesto](docs/formats/18_extractor_cli_and_manifest.md) ·
+  [Plan de IO-03](docs/formats/19_extractor_implementation_plan.md)
+- ⬜ **IO-03.1** queda pendiente de autorización y de confirmar CMake, CTest y la cadena
+  completa de PC en Windows y Linux. IO-03.2 a IO-03.8 e IO-04 siguen pendientes.
 - ⬜ `tools/` (Python, PC): identificar y verificar la imagen local por región, revisión y hash. Compatibilidad
   futura del extractor con `GXXP01`, `GXXE01` y `GXXJ01`. El port comienza por `GXXP01`. `GXXE01` es la
   referencia prioritaria del decomp con revisión compatible, y `GXXJ01` aporta contraste regional. Extraer

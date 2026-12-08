@@ -1,0 +1,140 @@
+# 19 — Plan de implementación de IO-03 y trazabilidad
+
+IO-02.5 entrega la especificación. La aprobación de cada subhito y de los ensayos con
+material comercial corresponde al director y al propietario en su alcance respectivo.
+Los archivos de este plan son previsiones. Los contratos dependen de la
+[arquitectura](16_extractor_architecture.md), [seguridad y pruebas](17_extractor_validation_and_security.md)
+y [CLI y manifiesto](18_extractor_cli_and_manifest.md).
+
+## División propuesta
+
+La secuencia consta de nueve subhitos. IO-03.7-A integra la CLI de lectura y el manifiesto.
+IO-03.7-B habilita la extracción local después de verificar las garantías de escritura en
+ambos hosts. Cada subhito entrega una interfaz utilizable por el siguiente y pruebas sintéticas
+propias. Los módulos de lectura se prueban con vistas inventadas antes de integrarlos con la CLI.
+
+| Subhito | Objetivo, dependencias y alcance | Interfaz, archivos previstos y entregables | Aceptación y pruebas | Riesgos, bloqueo y exclusiones |
+|---|---|---|---|---|
+| IO-03.1 | Preparar PC, compilación C11/CMake, presupuesto, fuente posicionada y adaptador IO-01. Depende de IO-01, autorización específica y comprobación previa del entorno de ambos hosts. | `tools/extractor/CMakeLists.txt`, `src/io`, `src/session`, `tests/io`. Contratos de apertura, estabilidad, tamaño y lectura exacta, más dobles de pruebas. | T-ARC-01, T-READ-01 y T-READ-02. Offset de 64 bits, destino intacto en fallo, concurrencia de fuente con los estados definidos y compilación Windows/Linux. | Bloquean incompatibilidades de IO-01, la cadena de herramientas incompleta o una garantía de lectura insuficiente para el alcance prometido. Quedan fuera formatos, escritura y cambios al núcleo de consola. |
+| IO-03.2 | Entregar vistas lógicas ISO y CISO, con cobertura y metadatos NKit. Depende de IO-03.1. | `src/disc_views` y `tests/disc_views`. Subvista lógica, traducción física y reporte de sufijo. | T-READ-02, T-CISO-01 y T-NKIT-01. Cruces de bloque, omitidos, truncamientos, capacidad distinta del disco efectivo y sufijo opaco sin interferencias. | Bloquea un mapa que no se pueda acotar o una variante cuya aceptación exacta no esté justificada. Quedan fuera restauración NKit, Wii y otras variantes CISO. |
+| IO-03.3 | Identificar GameCube y enumerar FST y sus rutas de origen. Depende de IO-03.2 e IO-01. | `src/gamecube`, `tests/gamecube`. Descriptor de edición, vista FST y recorrido estable por índice. | T-FST-01, T-FST-02 y T-REG-01. Padres y finales válidos, nombres en bytes, rangos, solapes y revisiones distinguidas. | Bloquean cotas dudosas o asignación de región/revisión ambigua para extracción. La enumeración no escribe rutas y el DOL no se usa para matching en este subhito. |
+| IO-03.4 | Reconocer FSYS, descriptores, bloque final, cobertura y estado de compresión. Depende de IO-03.3. | `src/fsys` y `tests/fsys`. Enumeración de miembros y vistas con metadatos preservados. | T-FSYS-01 a T-FSYS-03. 0 miembros válido, nombres repetidos preservados, conteos separados de positivos y vacíos en el límite. Alineación observada sin uso como rechazo general. | Bloquea confundir metadatos con miembros o una definición ambigua del límite de datos. Quedan fuera descompresión y clasificación semántica. Variantes opacas se pueden conservar por FST. |
+| IO-03.5 | Implementar el dialecto experimental LZSS con validación estricta. Depende de IO-03.4 para el rango y los tamaños. | `src/lzss` y `tests/lzss`. Estado de descodificación, contadores y sumidero provisional independiente de filesystem. | T-LZ-01 y T-LZ-02. Toda la cola inicial de 18 celdas cubierta, solapes, avances circulares, truncamientos, exactitud de consumo/salida y cuotas. | Bloquean discrepancias del contrato estricto o salida aceptada en fallo. La equivalencia con la inicialización nativa permanece abierta. Se excluyen encoder y modos de producción tolerantes. |
+| IO-03.6 | Reconocer tablas en vistas válidas, delimitar mensajes y conservar control y datos opacos. Depende de IO-03.4 y de IO-03.5 para miembros comprimidos. | `src/messages` y `tests/messages`. Resultado estructural, marcadores, IDs, offsets, rangos y diagnósticos. | T-MSG-01, T-MSG-02 y T-REG-01. Los cuatro patrones de falso positivo quedan no identificados, se preservan marcadores desconocidos y el contenido permanece reversible. | Bloquean pérdida de bytes o dependencia de la semántica para delimitar. La anchura de 0x59 y los glifos siguen abiertos. Quedan fuera traducciones, renderer y lectura de glifos. |
+| IO-03.7-A | Integrar CLI, inspección, listado, validación y manifiestos de solo lectura. Depende de IO-03.1–IO-03.6, del esquema normativo aprobado y de la aprobación del proveedor SHA-256. | `src/cli`, `src/manifest`, adaptador de hash de PC, `tests/cli_read`. Entrada posicional, sumidero de descarte, manifiesto y diagnósticos solicitados por stdout/stderr. | T-CLI-01, T-HASH-01 y T-MAN-01. Códigos exhaustivos, identidad y compatibilidad separadas, salida canónica byte a byte y ausencia de escrituras de payloads. | Bloquean falta de contrato normativo, proveedor sin verificar o divergencia de salida. Se excluyen destino de extracción, transacción y operaciones de escritura de recursos. |
+| IO-03.7-B | Habilitar extracción segura, escritura, confinamiento y publicación local. Depende de IO-03.7-A y reutiliza su esquema, proveedor y validaciones. | `src/extract`, adaptadores de destino `src/host` y `tests/cli_extract`. Plan, escritor por handle, transacción y recuperación, y manifiesto final integrado. | T-SEC-01 a T-SEC-04 y T-CLI-02. Crear únicamente en destinos autorizados, sin reemplazo, con abortos y recuperación controlada y resultados coherentes ante fallos de publicación. | Bloquean primitivas inseguras, cambios concurrentes mal manejados o salida incompleta publicada. Quedan fuera red, conversión y empaquetado para consola. |
+| IO-03.8 | Validar la integración multirregional. Depende de IO-03.7-A y IO-03.7-B. | `tests/regional` con perfiles sintéticos y guías de auditoría local. Matriz de resultados, versiones, hashes de pruebas sintéticas e incidencias. Evidencia con imágenes autorizadas solo en coordinación privada. | T-INTEGRAL-01 y T-QA-01. Equivalencia de vistas sintéticas y compatibilidad diferenciada por edición. Contrastar, si se autoriza, resultados con los registros históricos sin confundir coincidencia de IDs con equivalencia semántica. | Bloquean discrepancias estructurales entre implementaciones o ejecutar ensayos comerciales fuera de alcance. Toda comprobación comercial requiere autorización específica previa. La parte sintética puede avanzar sola. Quedan fuera la equivalencia del juego y las pruebas físicas de 3DS. |
+
+## Condiciones de entrada y SHA-256
+
+**IO-03.1.** Antes de autorizar su inicio, comprobar CMake, CTest, un generador y una cadena
+C11 operativa en Windows y Linux. Verificar los perfiles de QA-01 y registrar qué sanitizadores
+se pueden ejecutar en cada host. En la comprobación de IO-02.5-FINAL, WSL Ubuntu disponía de
+GCC 15.2.0 y Make 4.4.1, con ASan y UBSan operativos para una prueba mínima. CMake, CTest,
+Clang y Ninja no se localizaron en el entorno WSL comprobado. Windows contaba con MSVC
+19.44.35228 y clang-cl 19.1.5, ambos con compilación y ejecución C11 mínimas verificadas,
+SDK 10.0.26100.0 y MSBuild 17.14.40. CMake, CTest y Ninja quedaron sin confirmar en Windows.
+MinGW es opcional con la cadena MSVC ya verificada.
+Propuesta para una autorización posterior: habilitar CMake y CTest en ambos hosts, usar
+Make en WSL y el generador de Visual Studio en Windows, y disponer de Clang en WSL para
+el contraste previsto. Ninja es alternativo. IO-03.1 sigue pendiente de autorización.
+
+**IO-03.7-A.** Además de aprobar el proveedor, cerrar el esquema normativo privado y público
+antes de empezar el serializador, con vectores y verificación byte a byte.
+[Condición del esquema](18_extractor_cli_and_manifest.md#borrador-de-esquema-privado-v1-man-01)
+
+**HASH-01 — Proveedor de SHA-256.** Evaluación documental de dos bibliotecas mantenidas para
+Windows y Linux. Ambas permiten alimentar buffers sucesivos y finalizar en 32 bytes. Su licencia
+debe verificarse para la versión distribuida y conservarse en los avisos correspondientes.
+
+| Alternativa | Licencia, integración y coste |
+|---|---|
+| Recomendada: OpenSSL 3.x, rama LTS con soporte vigente, API EVP y sólo `libcrypto` | Licencia Apache-2.0 en OpenSSL 3.x. Interfaz incremental estable y detección en CMake mediante `OpenSSL::Crypto`. Se necesita un paquete de desarrollo de la arquitectura y ABI elegidas en ambos hosts y decidir su distribución. La CLI enlazará sólo el componente criptográfico y usará SHA-256 sobre buffers locales. |
+| Alternativa: módulo SHA-256 de una rama LTS de Mbed TLS con soporte vigente | La edición 3.6 evaluada ofrece API incremental y licencia dual por defecto, con opción Apache-2.0. Puede limitar la configuración al componente criptográfico, a cambio de mantener su configuración, origen y paquetes para ambos hosts. Verificar API y licencia de la rama elegida al aprobarla. |
+
+Se recomienda EVP por su integración estándar en CMake y por separar el proveedor de los lectores
+binarios. Antes del primer subhito que calcule SHA-256, previsto en IO-03.7-A, es obligatorio aprobar
+versión, mantenimiento, procedencia, licencia, modalidad de enlace y disponibilidad en Windows y Linux.
+Registrar la decisión y los avisos de terceros que procedan. Validar T-HASH-01 con vectores conocidos
+y alimentaciones incrementales. La misma entrada debe producir el mismo digest y serialización en
+ambos hosts. Un fallo del proveedor invalida el hash y bloquea la operación requerida. Este hito
+documental no incorpora bibliotecas ni código externo. Una implementación criptográfica propia
+requeriría justificación técnica y autorización.
+[OpenSSL EVP](https://docs.openssl.org/3.5/man3/EVP_DigestInit/) ·
+[Licencia OpenSSL](https://www.openssl-library.org/source/license/) ·
+[Soporte OpenSSL](https://www.openssl-library.org/policies/releasestrat/) ·
+[CMake FindOpenSSL](https://cmake.org/cmake/help/latest/module/FindOpenSSL.html) ·
+[API SHA-256 de Mbed TLS 3.6](https://github.com/Mbed-TLS/mbedtls/blob/mbedtls-3.6.7/include/mbedtls/sha256.h) ·
+[Licencia de Mbed TLS](https://github.com/Mbed-TLS/mbedtls#licensing) ·
+[Versiones de Mbed TLS](https://github.com/Mbed-TLS/mbedtls/releases) ·
+[Vectores SHA de NIST](https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/secure-hashing) ·
+[RFC 6234](https://datatracker.ietf.org/doc/html/rfc6234)
+
+**PLAN-01 — Validación integral.** Antes de autorizar una ejecución con una imagen real,
+registrar edición y revisión, origen autorizado, alcance (imagen, miembros, lecturas y outputs),
+herramienta, límites, privacidad y criterio de aceptación. Comparar únicamente magnitudes de
+alcance equivalente con las evidencias de IO-02.1–C. Conservar clase de identidad, validación
+y resultado, sin convertir un hash coincidente en prueba de semántica. Ausencia de una copia
+autorizada aplaza esa parte. Ningún fixture comercial entra en Git. La validación en PC
+cubre este extractor. M2-EMU.1 describe el prototipo en Lime3DS y no aporta una medida física.
+[Verificación del prototipo](../audit/08_emulator_validation.md) · [Política de recursos](../ASSETS_POLICY.md)
+
+**T-INTEGRAL-01.** Construir tres discos inventados con identidades regionales diferenciadas,
+FST, FSYS y mensajes sintéticos. Empaquetar cada vista en ISO y en una CISO sintética con
+omisiones solo fuera de los rangos requeridos. Mantener un caso de revisión no admitida y
+un caso de bloque omitido dentro del rango de un miembro. El exportado de representaciones
+almacenadas y derivadas de la misma vista debe coincidir entre backends en rangos y hashes de
+recursos verificables. Identidad de contenedor físico, mapa de cobertura y metadatos de
+empaquetado permanecen distintos. Los casos no compatibles no se publican como completos.
+Comparar esto en Windows y Linux con los perfiles de compilador de QA-01.
+
+## Trazabilidad
+
+Los IDs de las pruebas están definidos en [17](17_extractor_validation_and_security.md#casos-sintéticos)
+y en el caso integral anterior. Las evidencias de formato son documentación de estudios ya
+cerrados. Las decisiones propuestas de seguridad, CLI y reproducibilidad llevan como evidencia
+sus restricciones de procedencia o las garantías del host y se verifican por pruebas futuras.
+
+| Requisito | Evidencia histórica o fundamento | Módulo responsable | Prueba prevista |
+|---|---|---|---|
+| ARC-01 | IO-01, [compilación y núcleo portable](../BUILDING.md#6-lector-binario-portable) y separación del core | CMake y bibliotecas de PC | T-ARC-01 |
+| ARC-02 | [Contrato de vida, tamaños y copia de IO-01](../../source/core/xd_binary_reader.h) | Sesión, I/O y vistas | T-ARC-01, T-READ-01 |
+| ARC-03 | [Política de recursos](../ASSETS_POLICY.md) y [alcance de emulación](../audit/08_emulator_validation.md) | Salida, manifiesto y frontera IO-04 | T-ARC-02 |
+| READ-01 | [E/S acotada de IO-02.1](02_ciso_container.md#traducción-y-guardas) y [contrato de estabilidad de fuente](17_extractor_validation_and_security.md#estabilidad-de-la-fuente-read-01) | Apertura, lectura y cotejo de identidad Windows/Linux en IO-03.1 | T-READ-01, incluidos sustitución, modificación, garantía insuficiente y revalidación; T-READ-02 |
+| READ-02 | [Imagen lógica GameCube](01_gamecube_disc.md) | Vista ISO | T-READ-02, T-INTEGRAL-01 |
+| READ-03 | [Mapa CISO y fronteras](02_ciso_container.md#traducción-y-guardas) | Vista CISO | T-CISO-01 |
+| READ-04 | [Sufijo NKit observado](02_ciso_container.md#metadatos-nkit-v2-observados) | Metadatos de vista CISO | T-NKIT-01 |
+| DISC-01 | [Cabecera GameCube](01_gamecube_disc.md#estructura-y-cabecera) y [comparación regional](03_regional_disc_comparison.md) | Identidad GameCube | T-FST-01, T-REG-01 |
+| FST-01 | [Jerarquía preorden](01_gamecube_disc.md#fst) y [manifiestos IO-02.2](04_file_inventory.md) | Recorrido FST | T-FST-01 |
+| FST-02 | [Rangos y observaciones de FST](01_gamecube_disc.md#validación-conceptual) | Validación FST y cobertura | T-FST-02 |
+| REG-01 | [Regiones y evidencia lingüística](09_regional_language_research.md), [requisitos de idiomas](15_language_system_requirements.md), [regla 8](../../CLAUDE.md) | Identidad regional, catálogo y manifiesto | T-REG-01, T-INTEGRAL-01 |
+| FSYS-01 | [Cabecera, tabla y descriptores](06_fsys_container.md) | Lector FSYS | T-FSYS-01 |
+| FSYS-02 | IO-02.3-FINAL, I-R1-01, [rangos y bloque final](06_fsys_container.md#validación-y-límites) y [recuentos R1](08_fsys_member_inventory.md#clasificación-y-anomalías) | Rango de datos FSYS y estadísticas | T-FSYS-02 |
+| FSYS-03 | [Cabecera de miembro y banderas](07_fsys_compression_research.md), [confianza de clasificación](05_resource_classification.md) | Descriptores y detección de compresión | T-FSYS-03 |
+| LZ-01 | [Tokens de IO-02.4-B](11_lzss_algorithm_specification.md) y [contraste de historial de IO-02.4-C](14_character_encoding_and_controls.md#contraste-del-historial-lzss) | Descodificador LZSS | T-LZ-01 |
+| LZ-02 | [Resultados exactos y límites](12_lzss_experimental_validation.md) y [terminación](11_lzss_algorithm_specification.md#terminación-y-políticas-defensivas) | Descodificador y sumidero provisional | T-LZ-02 |
+| MSG-01 | [Índice y cuatro falsos positivos](13_message_resource_specification.md#cabecera-e-índice-de-la-selección-inicial) | Reconocimiento estructural | T-MSG-01 |
+| MSG-02 | [Controles, UTF-16BE e incertidumbre de 0x59](14_character_encoding_and_controls.md) | Metadatos de mensajes y campos opacos | T-MSG-02 |
+| SEC-01 | [Guardas de nombres FST](01_gamecube_disc.md#validación-conceptual) | Plan y nombres de salida | T-SEC-01 |
+| SEC-02 | [Garantías de host](17_extractor_validation_and_security.md#nombres-y-destinos) | Adaptadores de destino Windows/Linux | T-SEC-02 |
+| SEC-03 | [Política local de recursos](../ASSETS_POLICY.md) y operación de host sin reemplazo | Transacción y recuperación | T-SEC-03 |
+| SEC-04 | [Límites de FST](01_gamecube_disc.md#validación-conceptual) y de [ensayo LZSS](12_lzss_experimental_validation.md) | Presupuesto de sesión y de salida | T-SEC-04 |
+| ERR-01 | [Guardas experimentales](11_lzss_algorithm_specification.md#terminación-y-políticas-defensivas) y [distinción de desconocidos](15_language_system_requirements.md) | Diagnósticos tipados por módulo | T-CISO-01, T-LZ-02, T-SEC-03, T-CLI-01 |
+| QA-01 | [Pruebas actuales de IO-01](../../tests/test_core.c) y [pruebas experimentales independientes](12_lzss_experimental_validation.md#pruebas-y-auditoría) | Infraestructura y CI futura de PC | T-QA-01 |
+| CLI-01 | [Extracción local y reglas de distribución](../ASSETS_POLICY.md) | CLI de lectura IO-03.7-A y escritor IO-03.7-B | T-CLI-01, T-CLI-02 |
+| CLI-02 | [Correspondencia de diagnósticos y resultados](18_extractor_cli_and_manifest.md#códigos-de-salida-cli-02) | Salida CLI en IO-03.7-A y IO-03.7-B | T-CLI-01, T-CLI-02 |
+| MAN-01 | [Inventario multirregional](04_file_inventory.md), [metadatos FSYS](08_fsys_member_inventory.md) y [esquema previo obligatorio](18_extractor_cli_and_manifest.md#borrador-de-esquema-privado-v1-man-01) | Serializador e identidad de artefactos en IO-03.7-A | T-MAN-01 |
+| MAN-02 | [Identidad frente a hipótesis regionales](09_regional_language_research.md) y cotejos históricos de manifiestos | Serializador canónico | T-MAN-01, T-INTEGRAL-01 |
+| MAN-03 | [Política de recursos y artefactos](../ASSETS_POLICY.md) | Proyección de informe público | T-MAN-01 |
+| HASH-01 | [Evaluación de proveedor y vectores](#condiciones-de-entrada-y-sha-256) | Adaptador de hash en IO-03.7-A, reutilizado en IO-03.7-B | T-HASH-01 |
+| PLAN-01 | [Límites de las muestras](12_lzss_experimental_validation.md#límites-y-trabajo-posterior), [procedencia](../../CLAUDE.md) y [alcance de M2-EMU.1](../audit/08_emulator_validation.md) | Validación integral y auditoría | T-INTEGRAL-01, T-QA-01 |
+
+## Incertidumbres conservadas
+
+La cabecera NKit no acredita el disco restaurado. La semántica de campos FSYS, rellenos y
+variantes fuera de la muestra permanece abierta. Ceros es la configuración LZSS provisional
+autorizada. Se preservan los controles de mensajes desconocidos y la incertidumbre de 0x59
+sin retrasar el lector por offsets. Se conservan variantes regionales y los límites de las
+inferencias, incluida la procedencia de las descripciones comunitarias. IO-04 queda a cargo de
+las decisiones de conversión. Ninguna de estas incertidumbres requiere abrir imágenes en
+IO-02.5.
