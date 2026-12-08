@@ -9,18 +9,18 @@ Regla: un hito solo se cierra con evidencias (compilación, pruebas y mediciones
 |---|---|---|
 | Auditoría técnica inicial | ✅ | `docs/audit/` |
 | Compilar con devkitPro y generar `.3dsx` | ✅ | `xd3ds.3dsx` (158.324 bytes) compilado con devkitARM r68, libctru 2.7.0 y citro3d 1.7.1 vía `tools/build_wsl.sh`; sin errores ni warnings con `-Wall -Wextra` |
-| Core portable con pruebas (reloj en unidades de vsync, entrada abstracta, profiler, escena de prueba) | ✅ | `make test`: 40 comprobaciones, 0 fallos (gcc del PC en WSL) |
+| Core portable con pruebas (reloj en unidades de vsync, entrada abstracta, profiler, escena de prueba) | ✅ | M0 registró 40 comprobaciones y 0 fallos con GCC en WSL. El total actual es de 273 comprobaciones y 0 fallos |
 | Separación del core y la plataforma | ✅ | Solo `source/platform/3ds/` incluye `<3ds.h>` y `<citro3d.h>` |
-| Arrancar en Nintendo 3DS | 🟡 | **No ejecutado:** no hay consola ni emulador en el entorno |
-| Interfaz básica (consola de depuración en la pantalla inferior) | 🟡 | Compilado, no visto en pantalla |
-| Detección de controles (botones, Circle Pad, C-stick y táctil) | 🟡 | Compilado, no probado |
-| Escena 3D de prueba (cubo con citro3d y prueba de carga de 1 a 64 cubos) | 🟡 | Compilado, no visto en pantalla |
-| Funcionar en Old 3DS y en New 3DS | 🟡 | Detección del perfil en tiempo de ejecución implementada; sin probar |
+| Arrancar en Nintendo 3DS | 🟡 | Pendiente en consola física |
+| Interfaz básica (consola de depuración en la pantalla inferior) | 🟡 | Observada en Lime3DS |
+| Detección de controles (botones, Circle Pad, C-stick y táctil) | 🟡 | Probada en Lime3DS con el perfil New 3DS emulado |
+| Escena 3D de prueba (cubo con citro3d y prueba de carga de 1 a 64 cubos) | 🟡 | Observada en Lime3DS |
+| Funcionar en Old 3DS y en New 3DS | 🟡 | Compatibilidad física pendiente |
 | Rellenar la tabla de mediciones (`docs/audit/06`, §5) | ⬜ | Requiere hardware |
 
-**Pendiente de hardware (M2-P2):** ejecutar `xd3ds.3dsx` en un Old 3DS y un New 3DS (o, como paso previo, en
-un emulador como Azahar/Lime3DS, que no sustituye al hardware para medir rendimiento). Las tareas 🟡 de esta
-tabla siguen sin verificar en hardware.
+**Pendiente de hardware (M2-P2):** ejecutar `xd3ds.3dsx` en consolas Old 3DS y New 3DS.
+Las observaciones en Lime3DS se registran en M2-EMU.1. Las tareas 🟡 de esta tabla siguen
+sin verificar en hardware.
 
 ## M1 — Git, integración continua y preparación comunitaria (completado localmente)
 
@@ -59,7 +59,8 @@ tabla siguen sin verificar en hardware.
 | M2-P0 — Verificación documental y build reproducible | ✅ Cerrado localmente | Build desde cero reproducible: dos compilaciones limpias dan el mismo `xd3ds.3dsx` (158.324 bytes, SHA-256 `d9700f9f2f302bfae3f4f2eb0aa3e68d45a36542011fa53d22cc0e4033c0c40c`). Tests 40/40. Cabecera 3DSX verificada. Aislamiento del core verificado. CI configurada, no ejecutada |
 | M2-P1 — Preparación de despliegue y plantilla de evidencias | ✅ Cerrado técnicamente | Cierre formal por decisión del director técnico. [Procedimiento de despliegue](docs/M2_DEPLOYMENT.md) y [plantilla de captura](docs/audit/07_plantilla_evidencias_M2.md) preparadas. La ejecución en hardware queda en M2-P2 |
 | M2-P1.1 — Saneamiento técnico del profiler y documentación | ✅ Completado técnicamente | devkitARM r68. Core 40/40 en ejecución normal y con ASan/UBSan. Segunda auditoría y verificación final independientes PASS. Aprobación del director técnico con N-01 ratificado. Validación física pendiente. [Binario de referencia](docs/M2_DEPLOYMENT.md#binarios-de-referencia) |
-| M2-P2 — Validación del prototipo en hardware | ⛔ Bloqueado por hardware | Ejecutar el prototipo en Old 3DS y New 3DS y comprobar arranque, interfaz, controles, escena 3D, estabilidad y cierre |
+| M2-EMU.1 — Validación funcional en Lime3DS | 🟡 Completado técnicamente, pendiente de verificación final | Auditoría independiente **PASS**. Codex y Claude completaron 12/12 casos en New 3DS emulado. Arranque y cierre comprobados también en Old 3DS emulado. L-EMU-01 resuelto documentalmente con una comprobación de memoria pendiente en hardware. [Evidencia funcional](docs/audit/08_emulator_validation.md) |
+| M2-P2 — Validación del prototipo en hardware | ⛔ Bloqueado por hardware | Ejecutar el prototipo en Old 3DS y New 3DS y comprobar arranque, interfaz, controles, escena 3D, estabilidad, cierre y coherencia de las consultas de memoria de la región de aplicación. [L-EMU-01](docs/audit/08_emulator_validation.md#memoria-de-aplicación-l-emu-01) |
 | M2-P3 — Registro de mediciones y evidencias | ⛔ Bloqueado por hardware | Registrar las lecturas, condiciones y evidencias por consola y sesión en copias de `docs/audit/07_plantilla_evidencias_M2.md` |
 | M2-P4 — Cierre documental de M2 | ⬜ Pendiente | Consolidar los resultados de M2-P3 en `docs/audit/06_presupuesto_memoria_grafico.md` §5, actualizar los riesgos y decidir el siguiente hito |
 
@@ -126,8 +127,9 @@ en consola sigue pendiente donde corresponda.
   Se mantiene provisionalmente la hipótesis de historial inicial a cero. 35 fixtures sintéticos
   y 2.048 entradas malformadas verificados en PC. [Especificación](docs/formats/11_lzss_algorithm_specification.md) ·
   [Validación](docs/formats/12_lzss_experimental_validation.md)
-- 🟡 **IO-02.4-C — Recursos lingüísticos y codificaciones.** Completado técnicamente, pendiente
-  de verificación final. Auditoría independiente **PASS** con EXT1 autorizado y ejecutado.
+- ✅ **IO-02.4-C — Recursos lingüísticos y codificaciones.** Cerrado formalmente por el director
+  técnico tras la verificación final independiente **PASS** del commit `1f4950227d381e8f042ca82241b81081b3412b55`.
+  La auditoría independiente incluyó EXT1, autorizado y ejecutado.
   Las 23 descompresiones fueron exactas. La selección inicial de 17 muestras aportó ocho tablas,
   tres con texto, y EXT1 añadió seis tablas con texto. En total se identificaron 14 tablas,
   nueve con texto, con 11 contenidos de tabla distintos y 136 entradas. En un mismo contenedor
