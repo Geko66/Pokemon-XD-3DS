@@ -125,8 +125,9 @@ es por región, índice FST e índice de miembro. Los nombres y los hashes por c
 se publican. Los manifiestos R1 se guardaron aparte y añaden el inicio y estado del
 bloque final, el límite de datos, la relación de cada miembro con ese límite, los solapes
 en bytes y las extensiones corta, alternativa y preferida. Se cotejaron las filas y los
-recuentos con los CSV históricos. La comparación regional coincide byte a byte. El hito
-queda pendiente de reauditoría independiente.
+recuentos con los CSV históricos. La comparación regional coincide byte a byte.
+IO-02.3 quedó formalmente cerrado tras la verificación final independiente PASS del commit
+`3c99c9dad4d1531caba92723dfc427e601fd637b`.
 
 La evidencia prioriza verificar el dialecto LZSS y sus límites antes de interpretar el
 contenido de los miembros. Quedan por estudiar campos desconocidos, función del posible

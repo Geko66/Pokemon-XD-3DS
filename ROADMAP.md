@@ -88,9 +88,9 @@ en consola sigue pendiente donde corresponda.
   funcional inferida y los idiomas efectivos requieren más evidencia.
   [Inventario comparado](docs/formats/04_file_inventory.md) ·
   [Clasificación y prioridades](docs/formats/05_resource_classification.md)
-- 🟡 **IO-02.3 — Estructura de FSYS y metadatos de compresión.** Completado técnicamente.
-  Auditoría inicial PASS y reauditoría R1 PASS. El director técnico aprobó la consolidación y el commit,
-  cuya verificación final queda pendiente. El inventario estructural cubre 7.654 contenedores y 25.780
+- ✅ **IO-02.3 — Estructura de FSYS y metadatos de compresión.** Cerrado formalmente por el director
+  técnico tras la verificación final independiente PASS del commit `3c99c9d`. Auditoría inicial
+  PASS y reauditoría R1 PASS. El inventario estructural cubre 7.654 contenedores y 25.780
   miembros de las tres regiones. R1 resolvió L-01 y L-02 al validar el bloque final de `0x20` bytes
   y reclasificar 749 miembros como Inferido. Se documentó la alineación observada de 32 bytes y el
   campo `0x1c` sigue identificado como desconocido. Se validaron las cabeceras LZSS.
@@ -99,7 +99,18 @@ en consola sigue pendiente donde corresponda.
   [Estructura FSYS](docs/formats/06_fsys_container.md) ·
   [Compresión](docs/formats/07_fsys_compression_research.md) ·
   [Inventario de miembros](docs/formats/08_fsys_member_inventory.md)
-- ⬜ **Pendientes:** IO-02.4, IO-02.5, IO-03 e IO-04.
+- 🟡 **IO-02.4-A — Investigación regional y candidatos lingüísticos.** Completado técnicamente.
+  Auditoría inicial PASS y reauditoría R1 PASS. L-01 y L-02 resueltos. El director técnico
+  aprobó la consolidación y el commit, cuya verificación final queda pendiente.
+  Se completó el cotejo regional de FST y FSYS dentro del alcance autorizado, con 2.449
+  candidatos lingüísticos y una selección experimental de 17 muestras. El número exacto
+  de flujos LZSS distintos, los recursos lingüísticos internos y la selección en ejecución
+  quedan por verificar.
+  [Regiones e idiomas](docs/formats/09_regional_language_research.md) ·
+  [Candidatos y plan de validación](docs/formats/10_language_resource_candidates.md)
+- ⬜ **IO-02.4-B — Validación experimental de LZSS.** Pendiente de autorización.
+- ⬜ **IO-02.4-C — Recursos lingüísticos y codificaciones.** Pendiente de autorización.
+- ⬜ **Pendientes:** IO-02.5, IO-03 e IO-04.
 - ⬜ `tools/` (Python, PC): identificar y verificar la imagen local por región, revisión y hash. Compatibilidad
   futura del extractor con `GXXP01`, `GXXE01` y `GXXJ01`. El port comienza por `GXXP01`. `GXXE01` es la
   referencia prioritaria del decomp con revisión compatible, y `GXXJ01` aporta contraste regional. Extraer
