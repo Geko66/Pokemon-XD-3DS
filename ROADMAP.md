@@ -117,16 +117,29 @@ en consola sigue pendiente donde corresponda.
   y la selección en ejecución.
   [Regiones e idiomas](docs/formats/09_regional_language_research.md) ·
   [Candidatos y plan de validación](docs/formats/10_language_resource_candidates.md)
-- 🟡 **IO-02.4-B — Validación experimental de LZSS.** Completado técnicamente, pendiente de
-  verificación final independiente. Auditoría **PASS**. Consolidación autorizada con tres mejoras
-  documentales sobre historial inicial, acceso a la fuente de StarsMmd e identidad de flujos.
+- ✅ **IO-02.4-B — Validación experimental de LZSS.** Cerrado formalmente tras la verificación
+  final independiente **PASS** del commit `fccdb7fdcbe0d50c5b69cdad103fdfd792334f6f`.
+  La consolidación recoge tres mejoras documentales sobre historial inicial, acceso a la fuente
+  de StarsMmd e identidad de flujos.
   Las 17 muestras produjeron la longitud declarada, con consumo completo y cero sobrantes.
   El cotejo byte a byte determinó 11 flujos comprimidos distintos y 11 salidas distintas.
   Se mantiene provisionalmente la hipótesis de historial inicial a cero. 35 fixtures sintéticos
   y 2.048 entradas malformadas verificados en PC. [Especificación](docs/formats/11_lzss_algorithm_specification.md) ·
   [Validación](docs/formats/12_lzss_experimental_validation.md)
-- ⬜ **IO-02.4-C — Recursos lingüísticos y codificaciones.** Pendiente de autorización.
-- ⬜ **Pendientes:** IO-02.5, IO-03 e IO-04.
+- 🟡 **IO-02.4-C — Recursos lingüísticos y codificaciones.** Completado técnicamente, pendiente
+  de verificación final. Auditoría independiente **PASS** con EXT1 autorizado y ejecutado.
+  Las 23 descompresiones fueron exactas. La selección inicial de 17 muestras aportó ocho tablas,
+  tres con texto, y EXT1 añadió seis tablas con texto. En total se identificaron 14 tablas,
+  nueve con texto, con 11 contenidos de tabla distintos y 136 entradas. En un mismo contenedor
+  nominal, siete tablas de las tres regiones comparten la misma secuencia de 15 IDs con marcadores
+  distintos. El relleno con espacios desborda el índice de las 14 tablas. Se autorizó el relleno
+  a cero como configuración provisional. Quedan por verificar el historial del cargador original,
+  la anchura de `0x59`, la semántica y la selección de idioma en ejecución.
+  [Mensajes](docs/formats/13_message_resource_specification.md) ·
+  [Codificación](docs/formats/14_character_encoding_and_controls.md) ·
+  [Requisitos lingüísticos](docs/formats/15_language_system_requirements.md)
+- ⬜ **IO-02.5.** Pendiente de autorización.
+- ⬜ **Pendientes:** IO-03 e IO-04.
 - ⬜ `tools/` (Python, PC): identificar y verificar la imagen local por región, revisión y hash. Compatibilidad
   futura del extractor con `GXXP01`, `GXXE01` y `GXXJ01`. El port comienza por `GXXP01`. `GXXE01` es la
   referencia prioritaria del decomp con revisión compatible, y `GXXJ01` aporta contraste regional. Extraer
