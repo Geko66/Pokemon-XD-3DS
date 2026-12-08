@@ -36,20 +36,32 @@ La CI rechaza cualquier include de plataforma fuera de `source/platform/3ds/`
 ## 3. Flujo de trabajo
 
 1. Abre un issue o comenta uno existente antes de empezar un cambio grande.
-2. Crea una rama desde `main` con un nombre descriptivo (`m2-fsys-reader`, `fix-clock-overflow`).
+2. Antes de empezar un hito, ejecuta `git fetch --no-tags origin main` y comprueba que `main` coincide
+   con `origin/main`. Si el avance es lineal y está autorizado, sincroniza con `git merge --ff-only origin/main`.
+   Si hay divergencia, consulta al propietario. Crea una rama descriptiva desde el `main` sincronizado.
 3. Haz cambios pequeños y enfocados: no mezcles varios subsistemas importantes en un mismo PR sin justificarlo.
 4. Firma cada commit con `git commit -s` (ver §8).
 5. Antes de abrir el PR, ejecuta en local:
    ```sh
    bash tools/check_core_isolation.sh
-   bash tools/check_dco.sh main..HEAD
+   bash tools/check_dco.sh origin/main..HEAD
    make test
    make
    ```
-6. Abre el pull request rellenando la plantilla. La CI debe pasar en verde.
+6. Tras la auditoría y con la autorización de publicación, abre el pull request rellenando la plantilla.
+   La CI debe pasar en verde.
 7. Si tu cambio afecta al estado de un hito, actualiza [ROADMAP.md](ROADMAP.md) con la evidencia.
 
 Detalles de compilación y pruebas: [docs/BUILDING.md](docs/BUILDING.md).
+
+El propietario tiene la autoridad final y debe autorizar expresamente cada publicación. Los cambios
+ordinarios deben superar la auditoría independiente antes de publicarse. Cada autorización tiene un
+alcance concreto y no concede permiso permanente de push. El force push y la reescritura del historial
+requieren autorización específica.
+
+Excluye de toda publicación los recursos comerciales, los manifiestos privados y las evidencias privadas.
+Conserva las garantías de procedencia, incluida la regla 8 de CLAUDE.md §5 sobre la verificación por región
+y revisión.
 
 ## 4. Estilo de código
 
@@ -97,14 +109,12 @@ Al contribuir, aceptas que tu aportación se publique bajo esa licencia.
 
 ## 8. Firma de origen (DCO)
 
-El proyecto usa el **Developer Certificate of Origin 1.1** ([DCO](DCO)). Cada commit debe llevar una línea
-`Signed-off-by:` con tu nombre y el **mismo email** con el que firmas el commit. Con esa línea certificas lo que
-dice el DCO; en resumen, que tienes derecho a enviar esa contribución bajo la licencia del proyecto.
+El proyecto usa el **Developer Certificate of Origin 1.1** ([DCO](DCO)). Cada commit nuevo, incluidos los
+merges, debe llevar una línea `Signed-off-by:` con tu nombre y el mismo correo que figura como correo del
+autor del commit. Con ella certificas que puedes aportar ese trabajo bajo los términos del DCO.
 
 ```sh
 git commit -s -m "core: fix clock overflow"        # añade Signed-off-by automáticamente
-git commit --amend -s --no-edit                    # firmar el último commit si se te olvidó
-git rebase --signoff main                          # firmar todos los commits de tu rama
 ```
 
 Resultado en el mensaje del commit:
@@ -115,15 +125,46 @@ core: fix clock overflow
 Signed-off-by: Tu Nombre <tu-email@example.com>
 ```
 
+### Corregir una firma antes de publicar
+
+Este apartado centraliza el procedimiento al que remiten los avisos del control DCO. Si olvidaste firmar
+tu último commit local y aún no lo has publicado, utiliza tu propia identidad Git para hacer la
+declaración DCO que puedas certificar legítimamente.
+
+```sh
+git commit --amend --no-edit --signoff
+```
+
+Cada persona añade su propia firma. El amend cambia el hash del commit. Si el commit ya fue auditado,
+requiere una nueva verificación. Si hay varios commits locales sin publicar, corrige las firmas
+preservando la autoría y siguiendo el procedimiento de auditoría para los commits que cambien.
+Reescribir el historial público requiere autorización específica del propietario.
+
+Después de corregir las firmas, repite el control sobre la contribución.
+
+```sh
+bash tools/check_dco.sh origin/main..HEAD
+```
+
 Notas:
 
-- La firma DCO no es una firma criptográfica (GPG/SSH): es una declaración en el mensaje del commit.
-- El nombre y el email de la firma quedan públicos en el historial de forma permanente (el propio DCO lo
-  indica en su punto (d)). Si no quieres publicar tu email personal, usa el email *noreply* de GitHub o un alias.
-- La CI comprueba la firma en cada commit de los pull requests (`tools/check_dco.sh`). Puedes comprobarlo en
-  local antes de abrir el PR:
+- La firma DCO es una declaración en el mensaje del commit.
+- El nombre y el correo de la firma quedan públicos en el historial, según el punto (d) del DCO. Para
+  futuros commits puedes usar la dirección `noreply` que GitHub muestra en los ajustes de tu cuenta.
+  [Guía de GitHub](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address)
+- La CI ejecuta el control DCO en los pull requests, entre el SHA base y el SHA de la contribución.
+  Para revisar una contribución o el historial desde la adopción del DCO, usa los rangos correspondientes.
   ```sh
-  bash tools/check_dco.sh main..HEAD
+  bash tools/check_dco.sh origin/main..HEAD
+  bash tools/check_dco.sh 920e2db..HEAD
   ```
-- El commit inicial `920e2db` (M0) es anterior a la adopción del DCO y no lleva firma. El historial no se
-  reescribe; la regla se aplica desde M1.
+- El script recorre los commits alcanzables desde el extremo derecho del rango y excluye los alcanzables
+  desde el izquierdo. Informa del total comprobado, los commits conformes, las excepciones históricas y los
+  incumplimientos. Un rango válido vacío devuelve 0, un incumplimiento devuelve 1 y un rango inválido
+  devuelve 2.
+- El commit inicial `920e2db` (M0) es anterior a la adopción del DCO. El rango histórico
+  `920e2db..HEAD` lo deja fuera por su límite inferior. Si otro rango lo incluye, se comprueba su firma.
+- El 2026-12-08 se incorporó la excepción histórica individual para
+  `b54359a54c4b4faab36d5a962864b7c2720836ea`. GitHub creó este commit inicial sin firma antes de
+  integrar el historial del proyecto. La excepción preserva el historial publicado y el resultado la
+  contabiliza como excepción, con su SHA completo.

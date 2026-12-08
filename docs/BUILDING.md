@@ -47,7 +47,7 @@ nombre único** en todo `source/`.
 | Prueba | Comando | Qué demuestra | Qué NO demuestra |
 |---|---|---|---|
 | Pruebas del core en el PC | `make test` (o `make -C tests`) | La lógica portable de `source/core/` es correcta con gcc del PC y `-Werror` | Nada sobre ARM11 ni sobre el hardware |
-| Firma DCO | `bash tools/check_dco.sh main..HEAD` | Cada commit del rango lleva un `Signed-off-by` que coincide con su autor | Nada sobre el código |
+| Firma DCO | `bash tools/check_dco.sh origin/main..HEAD` | Comprueba los `Signed-off-by` del rango e informa de la excepción histórica documentada | Nada sobre el código |
 | Aislamiento del core | `bash tools/check_core_isolation.sh` | `source/core`, `main.c`, las interfaces de `source/platform/*.h` y `tests/` no incluyen libctru ni citro3d | Que la abstracción sea correcta |
 | Compilación para 3DS | `make` | El código compila y enlaza para ARM11 y produce un `.3dsx` con cabecera válida | **Que arranque o funcione en una 3DS** |
 
@@ -67,8 +67,9 @@ práctica que el core no depende de la plataforma.
 
 `.github/workflows/ci.yml` ejecuta estos jobs en cada push y pull request:
 
-0. **dco** (solo en pull requests): `tools/check_dco.sh base..head` exige en cada commit (salvo merges) una
-   línea `Signed-off-by:` cuyo email coincida con el del autor.
+0. **dco** (solo en pull requests). `tools/check_dco.sh base..head` comprueba que cada commit del rango,
+   incluidos los merges, lleva un `Signed-off-by:` con el correo del autor. La excepción histórica está
+   documentada en [CONTRIBUTING.md §8](../CONTRIBUTING.md#8-firma-de-origen-dco).
 1. **core-isolation:** `tools/check_core_isolation.sh`. Cada violación se marca con una anotación de error
    (fichero y línea).
 2. **core-tests:** `make -C tests` con `-Werror`, y un resumen en la página del run.

@@ -22,18 +22,17 @@ Regla: un hito solo se cierra con evidencias (compilación, pruebas y mediciones
 un emulador como Azahar/Lime3DS, que no sustituye al hardware para medir rendimiento). Las tareas 🟡 de esta
 tabla siguen sin verificar en hardware.
 
-## M1 — Git, integración continua y preparación comunitaria (completado localmente; CI sin ejecutar: sin remoto, Docker no probado)
+## M1 — Git, integración continua y preparación comunitaria (completado localmente)
 
-> **CI configurada, no ejecutada.** `.github/workflows/ci.yml` existe y sus pasos se han reproducido en local,
-> pero ningún run se ha ejecutado en GitHub (no hay remoto) ni con la imagen `devkitpro/devkitarm:20260610`
-> (Docker no probado).
+> La CI se ejecutó correctamente sobre el commit público `48b19fa`. La sincronización posterior y
+> la validación del nuevo mecanismo DCO se registran en M1-PUB.1.
 
 | Tarea | Estado | Evidencia |
 |---|---|---|
 | Repositorio git y commit inicial de M0 | ✅ | Rama `main`, commit `920e2db`: 32 ficheros de texto revisados, sin binarios, recursos ni credenciales |
 | `.gitignore` y `.gitattributes` completos (imágenes de disco, extraídos, partidas, secretos, salidas; LF) | ✅ | Ficheros en la raíz |
 | Comprobación del aislamiento del core | ✅ | `tools/check_core_isolation.sh`: pasa en el código actual y detecta 2 violaciones inyectadas en una copia temporal (salida 1, anotaciones `::error`) |
-| Workflow de GitHub Actions (aislamiento, pruebas en PC, compilación devkitARM, artefacto): **CI configurada, no ejecutada** | 🟡 | `.github/workflows/ci.yml`: YAML válido y pasos reproducidos en local con devkitPro de WSL (0 warnings, cabecera `3DSX`, 40/0 en las pruebas). **No se ha ejecutado en GitHub** (no hay remoto) ni con la imagen `devkitpro/devkitarm:20260610` (Docker parado en local) |
+| Workflow de GitHub Actions (aislamiento, pruebas en PC, compilación devkitARM, artefacto) | ✅ | En el push del commit público `48b19fa`, GitHub Actions completó el aislamiento, las pruebas del núcleo y la compilación 3DS con `devkitpro/devkitarm:20260610`. El job DCO se omitió en ese push |
 | CONTRIBUTING.md, README, docs/BUILDING.md, docs/ASSETS_POLICY.md y plantilla de PR | ✅ | Ficheros creados o actualizados |
 | Análisis de licencias | ✅ | `docs/legal/LICENSING_ANALYSIS.md` |
 | Licencia MIT del código propio | ✅ | `LICENSE` y cabeceras SPDX en los ficheros propios. Las partes derivadas de devkitPro 3ds-examples (sin licencia explícita) quedan fuera de MIT y están registradas en `THIRD_PARTY_NOTICES.md` |
@@ -41,8 +40,16 @@ tabla siguen sin verificar en hardware.
 | DCO | ✅ | `DCO` (texto literal 1.1), `CONTRIBUTING.md` §8, `tools/check_dco.sh` (probado en un repositorio desechable con Git Bash y Linux) y job `dco` en la CI para pull requests |
 | Commit de M1 | ✅ | `93d79a1`, firmado con DCO (`Signed-off-by`) |
 | Saneamiento de estado documental y `.gitignore` para M2 (M1.1) | ✅ | Commit M1.1 |
-| Primer run en verde de la CI en GitHub | ⬜ | Requiere crear el repositorio remoto y hacer push (pospuesto por decisión del responsable) |
+| Primer run en verde de la CI en GitHub | ✅ | [Run 48066233133](https://github.com/Geko66/Pokemon-XD-3DS/actions/runs/48066233133) del estado público anterior a M1-PUB.1 |
 | devkitPro 3ds-examples sin licencia explícita | ⬜ | Pedir confirmación a devkitPro o reescribir esas partes |
+
+- 🟡 **M1-PUB.1 — Sincronización pública y DCO.** Completado técnicamente, pendiente de verificación
+  final independiente. Auditoría **PASS**. L-M1-01 resuelto con la guía de corrección de firmas en
+  [CONTRIBUTING.md §8](CONTRIBUTING.md#8-firma-de-origen-dco). `main` se sincronizó por fast-forward
+  con el commit público `48b19fa800c5de8f4a60f88841e783c11d814f79`, con el mismo árbol que el último
+  commit técnico. El nuevo control DCO, validado en local, comprueba los merges y registra la excepción
+  histórica individual de `b54359a54c4b4faab36d5a962864b7c2720836ea`. Su ejecución real en GitHub
+  Actions sigue pendiente.
 
 ## M2 — En curso
 
@@ -99,9 +106,10 @@ en consola sigue pendiente donde corresponda.
   [Estructura FSYS](docs/formats/06_fsys_container.md) ·
   [Compresión](docs/formats/07_fsys_compression_research.md) ·
   [Inventario de miembros](docs/formats/08_fsys_member_inventory.md)
-- 🟡 **IO-02.4-A — Investigación regional y candidatos lingüísticos.** Completado técnicamente.
-  Auditoría inicial PASS y reauditoría R1 PASS. L-01 y L-02 resueltos. El director técnico
-  aprobó la consolidación y el commit, cuya verificación final queda pendiente.
+- ✅ **IO-02.4-A — Investigación regional y candidatos lingüísticos.** Cerrado formalmente por el
+  director técnico tras la verificación final independiente PASS del commit técnico
+  `78d99211cd1ad1722912355035bc8844748b43a1`. Auditoría inicial PASS y reauditoría R1 PASS.
+  L-01 y L-02 resueltos.
   Se completó el cotejo regional de FST y FSYS dentro del alcance autorizado, con 2.449
   candidatos lingüísticos y una selección experimental de 17 muestras. El número exacto
   de flujos LZSS distintos, los recursos lingüísticos internos y la selección en ejecución

@@ -238,6 +238,15 @@ Después de programar:
 Nunca declares terminado un módulo sin pruebas o evidencias.
 No modifiques varios subsistemas importantes simultáneamente sin justificarlo.
 Todos los commits llevan firma DCO (`git commit -s`, línea `Signed-off-by:`); ver DCO y CONTRIBUTING.md.
+
+El propietario tiene la autoridad final y debe autorizar expresamente cada publicación.
+Los cambios ordinarios requieren auditoría independiente antes de publicarse. La autorización
+se limita a la publicación aprobada. El force push y la reescritura del historial requieren
+autorización específica.
+Antes de cada hito, actualiza la referencia remota con `git fetch --no-tags origin main` y comprueba
+que `main` y `origin/main` coinciden. Si hay divergencia, consulta al propietario.
+Excluye de toda publicación los recursos comerciales, manifiestos privados y evidencias privadas.
+Conserva las garantías de procedencia, incluida la regla 8 de la sección 5.
 10. PRIMER OBJETIVO
 NO intentes implementar el juego completo inmediatamente.
 Primera misión:
