@@ -72,6 +72,38 @@ parcial sin acreditar identidad física. Las comprobaciones antes y durante las 
 terminar y antes de publicar invalidan el trabajo ante un cambio detectado.
 [Contrato de estabilidad de la fuente y pruebas](17_extractor_validation_and_security.md#estabilidad-de-la-fuente-read-01)
 
+### Interfaz de IO-03.1
+
+`XdFileSource` posee la sesión sobre una ruta nativa absoluta. Se inicializa con
+`XD_FILE_SOURCE_INIT` o `xd_source_init` antes de abrir. Una apertura fallida deja la
+instancia cerrada. Es válido cerrar repetidamente. `xd_source_info` revalida el
+objeto, la ruta y la protección activa antes de copiar la instantánea inicial.
+Ante un fallo conserva la salida. El resultado refleja el estado comprobado en
+la llamada, con la misma invalidación terminal que una lectura. Una consulta
+exitosa carece de garantía sobre usos posteriores. Cada instancia requiere
+llamadas serializadas. Se pueden usar distintas instancias en paralelo. Cerrar
+antes de hacer `fork`.
+
+`xd_source_read_some` hace una transferencia nativa con reintentos acotados de
+interrupciones y puede devolver un avance menor que el solicitado. Ante un fallo,
+el destino puede haber cambiado y el contador conserva su valor previo.
+`xd_source_read_exact` conserva el destino ante un fallo mediante una ventana
+provisional de hasta 1 MiB, independientemente del tamaño inicial. Cada petición
+valida todo el rango con respecto al tamaño inicial. Longitud cero hasta el fin
+inclusive admite destino nulo y evita E/S. En un archivo vacío ese caso se limita
+al offset cero. Los rangos aritméticamente irrepresentables producen `OVERFLOW`,
+los que exceden el archivo producen `OUT_OF_RANGE` y los que exceden la ventana
+producen `LIMIT_EXCEEDED`. Un destino nulo o insuficiente para una transferencia
+positiva produce `INVALID_ARGUMENT`. Un EOF prematuro con metadatos consistentes
+produce `TRUNCATED`. El fallo nativo o el agotamiento de los reintentos produce `READ_IO`.
+
+`xd_source_read_window` enlaza la lectura exacta con una vista de IO-01. El llamante
+retiene el buffer y mantiene sus bytes intactos durante la vista. El límite de 1 MiB
+restringe el buffer provisional de una llamada. La contabilidad de 256 MiB para
+todo el extractor corresponde a la capa que gestione conjuntamente sesiones,
+estructuras y destinos. [API de fuente](../../tools/extractor/include/xd_source.h) ·
+[Adaptador de IO-01](../../tools/extractor/include/xd_source_window.h)
+
 **READ-02 — ISO plano.** La vista lógica usa base cero y el mismo tamaño que el archivo físico.
 El reconocimiento se apoya en cabecera, firma y rangos coherentes, con independencia de la
 extensión. GameCube usa offsets de bytes. El tamaño nominal y el rango permitido para un perfil de

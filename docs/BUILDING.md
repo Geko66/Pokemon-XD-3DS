@@ -121,3 +121,58 @@ En 3DS se genera `build/xd_binary_reader.o`. El enlazador descarta sus funciones
 que tengan un consumidor. Las pruebas de PC enlazan y ejercitan el lector.
 El lector trabaja sobre memoria y puede compartirse con futuros lectores de formatos y con el extractor de
 PC. Las capas que los usen serán responsables de cargar los bytes y validar la estructura de cada formato.
+
+## 7. Lector posicionado de PC (IO-03.1)
+
+`tools/extractor` define las bibliotecas C11 de lectura y su adaptador al lector binario
+de IO-01. Compila el archivo original de `source/core`. CMake **3.21** es el mínimo
+porque incorporó el generador Visual Studio 17 2022. Configure y compile en un
+directorio distinto al árbol de fuentes. CTest solo usa archivos sintéticos.
+[Generador Visual Studio 17 2022](https://cmake.org/cmake/help/latest/generator/Visual%20Studio%2017%202022.html)
+
+En Linux, desde la raíz y con `build_dir` definido fuera del repositorio:
+
+```sh
+cmake -S tools/extractor -B "$build_dir" -G 'Unix Makefiles' \
+  -DCMAKE_C_COMPILER=gcc -DCMAKE_BUILD_TYPE=Debug
+cmake --build "$build_dir"
+ctest --test-dir "$build_dir" --output-on-failure -E '^source\.linux_'
+```
+
+Use un directorio diferente para cada compilador, configuración y sanitizador.
+Repita con `clang` y `Release`. Los builds de verificación admiten
+`-DXD_EXTRACTOR_SANITIZER=address` o `-DXD_EXTRACTOR_SANITIZER=undefined`.
+Para las pruebas Linux de permisos y leases es obligatorio el lanzador aislado.
+El director ratificó la cuenta sin privilegios `xd3ds-test`. La cuenta por sí sola
+puede acceder a montajes de Windows si se usa fuera de esta sesión. Desde la raíz
+del repositorio, el operador inicia el lanzador como root de WSL. El proceso de
+pruebas ejecuta como `xd3ds-test` y la sesión prepara las ocho configuraciones.
+
+```sh
+bash tools/extractor/tests/io/run_linux_isolated.sh "$(pwd -P)"
+```
+
+El lanzador usa namespaces privados de montaje, PID y red y una raíz temporal en
+ext4. Prepara una copia de fuentes y un fixture sintético ajeno, expone las
+herramientas Linux en solo lectura y deja fuera el repositorio original, la
+coordinación, los montajes de Windows y la interoperabilidad. Cierra los
+descriptores heredados salvo la entrada nula y los canales de salida. El proceso
+de pruebas verifica UID, GID, capacidades, `NoNewPrivs`, raíz, montajes, red y
+descriptores desde dentro de la sesión. La configuración global, las cuentas y
+los permisos del sistema se conservan. Se elimina el directorio temporal al salir.
+Si el aislamiento no se acredita, el lanzador falla. El ámbito de esta protección
+es la ejecución del código de pruebas revisado. Root de WSL y el administrador
+de Windows pueden iniciar procesos fuera de ella.
+
+En Windows, cargue el entorno x64 de la instancia estable de VS 2022. En la
+configuración MSVC use `-G "Visual Studio 17 2022" -A x64 -T v143` y fije
+`CMAKE_GENERATOR_INSTANCE` a esa instancia. Ejecute `cmake --build` con
+`--config Debug` y `--config Release`, y CTest con `-C` y la misma configuración.
+Para clang-cl, use Ninja oficial y configure rutas explícitas del compilador, del
+enlazador y del SDK de la instancia estable. Ponga `CMAKE_BUILD_TYPE` en la
+configuración y use un directorio nuevo por modo. El modo UBSan de Windows usa
+`-DXD_EXTRACTOR_SANITIZER=undefined` con clang-cl x64 y su runtime estático.
+La matriz de Windows omite ASan cuando su componente de MSVC está ausente.
+
+[Contrato de lectura](formats/16_extractor_architecture.md#interfaz-de-io-031) ·
+[Perfiles y garantías](formats/17_extractor_validation_and_security.md#perfiles-de-io-031-read-01)

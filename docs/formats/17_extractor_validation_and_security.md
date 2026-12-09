@@ -55,6 +55,57 @@ produjo un cambio transitorio entre controles.
 [Linux pread](https://man7.org/linux/man-pages/man2/pread.2.html) ·
 [Linux flock](https://man7.org/linux/man-pages/man2/flock.2.html)
 
+## Perfiles de IO-03.1 (READ-01)
+
+- **Diagnóstico.** Se conserva la identidad y se buscan cambios observables. El
+  resultado permanece `XD_SOURCE_UNVERIFIED`. Las escrituras del mismo tamaño
+  pueden quedar sin detectar si preservan determinadas marcas de tiempo o se
+  producen dentro de su granularidad. Depende del sistema de archivos y de
+  cuándo se toman las muestras. Un archivo corriente, `flock`, una copia ordinaria
+  y la igualdad de muestras son insuficientes para declarar inmutabilidad o
+  acreditar una extracción completa. Las pruebas conservan la modificación forzada
+  de marcas y observan también escrituras del mismo tamaño sin forzarlas y con
+  restauración de las marcas de acceso y escritura. Estos últimos casos admiten
+  detección o ausencia de detección y siempre mantienen el requisito de garantía.
+- **Windows.** El perfil estable usa `FILE_SHARE_READ`, `ReadFile` con `OVERLAPPED`
+  y un handle persistente. Comprueba volumen local fijo NTFS, GUID de volumen e
+  identidad `FileIdInfo`. Rechaza puntos de reanálisis en el archivo final. Comprueba
+  el objeto y vuelve a resolver la ruta para consultar metadatos. La garantía depende
+  de la compartición comprobada en el volumen local y de los accesos cubiertos por el
+  sistema de archivos. Una apertura incompatible o un mapeo compartido escribible
+  impiden obtener el perfil.
+- **Linux.** Se abre y revalida la ruta con `openat2` desde la raíz retenida y sin
+  seguir enlaces. Se retiene un descriptor de datos del mismo archivo inicialmente
+  identificado. Se requiere `off_t` de 64 bits, `/proc/self/fd` y soporte de `openat2`.
+  La lease candidata se limita a archivos propios en la familia ext y exige
+  `F_SETLEASE(F_RDLCK)`. DrvFs y 9p, incluido `/mnt/c`, se excluyen del candidato y
+  del perfil estable. Una apertura de escritura incompatible, incluso por un mapeo
+  compartido escribible, impide adquirir la lease.
+
+El monitor Linux bloquea `SIGIO` en su propio hilo, dirige la notificación a ese hilo
+y observa el descriptor de `signalfd`. `F_GETLEASE` comprueba también ruptura
+pendiente o pérdida aunque la señal no se atienda. El monitor marca el estado terminal
+y libera la lease al detectar la ruptura. El lector comprueba antes y después de las
+transferencias y al concluir la ventana. Una lectura en vuelo puede acabar. Una
+pérdida detectada invalida la sesión con `SOURCE_UNSTABLE` y descarta la ventana
+exacta. La identidad de la ruta se comprueba por separado y su sustitución observada
+invalida con `SOURCE_CHANGED`. Los fallos de estabilidad cierran los recursos nativos.
+La sesión sigue invalidada hasta que el llamante la cierre explícitamente.
+
+`xd_source_info` revalida también antes de devolver información sobre el perfil.
+`xd_source_check(..., false)` comprueba la lease candidata. La variante con `true`
+exige una garantía estable y devuelve `SOURCE_UNSTABLE` para un perfil insuficiente,
+sin invalidarlo por esa sola petición. En cambio, una pérdida observada invalida
+la sesión y conserva su causa. El plazo de expulsión es del kernel y puede variar.
+Una revocación forzada permite la escritura aunque se conserve el descriptor
+original, por lo que la pérdida de la lease invalida el resultado. La comprobación
+final y una publicación posterior carecen de atomicidad. IO-03.7-B debe resolver
+esa ventana o exigir inmutabilidad acreditada.
+Los perfiles de fuentes inmutables, `memfd` sellado y fs-verity quedan diferidos
+hasta su validación específica. [Leases de Linux](https://man7.org/linux/man-pages/man2/F_GETLEASE.2const.html) ·
+[Resolución de rutas en Linux](https://man7.org/linux/man-pages/man2/openat2.2.html) ·
+[Compartición de Windows](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew)
+
 ## Nombres y destinos
 
 **SEC-01 — Separar nombres y rutas.** Los nombres FST/FSYS son bytes, no instrucciones de ruta.

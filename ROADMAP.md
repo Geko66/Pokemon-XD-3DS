@@ -140,8 +140,8 @@ en consola sigue pendiente donde corresponda.
   [Mensajes](docs/formats/13_message_resource_specification.md) ·
   [Codificación](docs/formats/14_character_encoding_and_controls.md) ·
   [Requisitos lingüísticos](docs/formats/15_language_system_requirements.md)
-- 🟡 **IO-02.5 — Especificación del extractor de PC.** Completado técnicamente, pendiente de
-  verificación final. Auditoría independiente **PASS**. L-01 a L-04 resueltos mediante el
+- ✅ **IO-02.5 — Especificación del extractor de PC.** Cerrado formalmente por el director
+  tras la verificación final independiente **PASS**. L-01 a L-04 resueltos mediante el
   contrato de estabilidad de la fuente, los códigos de salida, la aprobación previa del esquema
   v1 y la división de IO-03.7. El plan de IO-03 tiene nueve subhitos. La aprobación del
   proveedor SHA-256 queda como condición de IO-03.7-A.
@@ -149,8 +149,19 @@ en consola sigue pendiente donde corresponda.
   [Validación y seguridad](docs/formats/17_extractor_validation_and_security.md) ·
   [CLI y manifiesto](docs/formats/18_extractor_cli_and_manifest.md) ·
   [Plan de IO-03](docs/formats/19_extractor_implementation_plan.md)
-- ⬜ **IO-03.1** queda pendiente de autorización y de confirmar CMake, CTest y la cadena
-  completa de PC en Windows y Linux. IO-03.2 a IO-03.8 e IO-04 siguen pendientes.
+  Los cinco commits aprobados se publicaron por fast-forward desde `48b19fa` hasta
+  `5f5ec42`. La CI pública registró **PASS** en aislamiento, pruebas de PC y compilación
+  3DS. El DCO en GitHub quedó **SKIPPED** por ejecutarse solo en pull requests. El
+  control local fue conforme. [CI pública](https://github.com/Geko66/Pokemon-XD-3DS/actions/runs/48168544221)
+- 🟡 **IO-03.1 — Lectura posicionada para PC.** Completado técnicamente, pendiente
+  de verificación final tras auditoría independiente **PASS**. Preparación del
+  entorno cerrada. Se corrigió L-01 mediante revalidación en `xd_source_info`.
+  Para L-02, el director ratificó `xd3ds-test` y fijó el lanzador aislado como
+  obligatorio en las pruebas Linux de seguridad. L-03 queda cubierto por el
+  contrato y las pruebas de las limitaciones del diagnóstico. La lease Linux
+  sigue siendo candidata. La garantía hasta la publicación queda pendiente de
+  IO-03.7-B. IO-03.2 está pendiente de autorización. IO-03.3 a IO-03.8 e IO-04
+  siguen pendientes.
 - ⬜ `tools/` (Python, PC): identificar y verificar la imagen local por región, revisión y hash. Compatibilidad
   futura del extractor con `GXXP01`, `GXXE01` y `GXXJ01`. El port comienza por `GXXP01`. `GXXE01` es la
   referencia prioritaria del decomp con revisión compatible, y `GXXJ01` aporta contraste regional. Extraer

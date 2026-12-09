@@ -27,17 +27,19 @@ propias. Los módulos de lectura se prueban con vistas inventadas antes de integ
 
 ## Condiciones de entrada y SHA-256
 
-**IO-03.1.** Antes de autorizar su inicio, comprobar CMake, CTest, un generador y una cadena
-C11 operativa en Windows y Linux. Verificar los perfiles de QA-01 y registrar qué sanitizadores
-se pueden ejecutar en cada host. En la comprobación de IO-02.5-FINAL, WSL Ubuntu disponía de
-GCC 15.2.0 y Make 4.4.1, con ASan y UBSan operativos para una prueba mínima. CMake, CTest,
-Clang y Ninja no se localizaron en el entorno WSL comprobado. Windows contaba con MSVC
-19.44.35228 y clang-cl 19.1.5, ambos con compilación y ejecución C11 mínimas verificadas,
-SDK 10.0.26100.0 y MSBuild 17.14.40. CMake, CTest y Ninja quedaron sin confirmar en Windows.
-MinGW es opcional con la cadena MSVC ya verificada.
-Propuesta para una autorización posterior: habilitar CMake y CTest en ambos hosts, usar
-Make en WSL y el generador de Visual Studio en Windows, y disponer de Clang en WSL para
-el contraste previsto. Ninja es alternativo. IO-03.1 sigue pendiente de autorización.
+**IO-03.1.** El director cerró la preparación del entorno tras la reauditoría
+independiente PASS. Windows usa CMake y CTest de Kitware, la instancia estable de
+VS 2022 con MSVC o clang-cl y Ninja para clang-cl. Linux usa CMake, CTest y Unix
+Makefiles con GCC o Clang. Se verifican Debug y Release, UBSan con clang-cl, y ASan
+y UBSan con GCC y Clang. Las pruebas de permisos y leases en Linux se ejecutan sin
+privilegios sobre ext4.
+
+La implementación incluye el adaptador a IO-01, las ventanas acotadas y las pruebas
+sintéticas aplicables de T-ARC-01 y T-READ-01. T-READ-02 se cubre en sus rangos de
+representación y la lectura física de archivos dispersos. La equivalencia de vista
+ISO y sus operaciones propias queda en IO-03.2. La lease de lectura conserva su
+clasificación candidata. [Compilación y pruebas de PC](../BUILDING.md#7-lector-posicionado-de-pc-io-031) ·
+[Perfiles de IO-03.1](17_extractor_validation_and_security.md#perfiles-de-io-031-read-01)
 
 **IO-03.7-A.** Además de aprobar el proveedor, cerrar el esquema normativo privado y público
 antes de empezar el serializador, con vectores y verificación byte a byte.
