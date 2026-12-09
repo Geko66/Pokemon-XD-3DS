@@ -105,9 +105,9 @@ estructuras y destinos. [API de fuente](../../tools/extractor/include/xd_source.
 [Adaptador de IO-01](../../tools/extractor/include/xd_source_window.h)
 
 **READ-02 — ISO plano.** La vista lógica usa base cero y el mismo tamaño que el archivo físico.
-El reconocimiento se apoya en cabecera, firma y rangos coherentes, con independencia de la
-extensión. GameCube usa offsets de bytes. El tamaño nominal y el rango permitido para un perfil de
-disco se validan en GameCube, de forma separada del backend.
+La selección del backend plano es explícita y prescinde de la extensión. La cabecera, firma,
+tamaño nominal y rango permitido para un perfil GameCube se validan en IO-03.3, en una capa
+separada del backend.
 
 **READ-03 — CISO de GameCube.** Cabecera física de `0x8000` bytes, firma `CISO`, tamaño de bloque
 `B` u32 LE en `0x04` y `0x7ff8` marcas a partir de `0x08`. Para el perfil inicial se exigen
@@ -120,9 +120,9 @@ valida completa antes de devolverla. El índice prefijo tiene tamaño fijo y una
 lectura menor que `B` es válida.
 
 Se distinguen tamaño físico, final físico mapeado, capacidad lógica (`0x7ff8 × B`), final lógico
-del último bloque presente y límite de disco efectivo. El magic aislado es ambiguo con otros
-formatos. La variante se corrobora con el mapa y una cabecera GameCube válida y presente en
-la vista. Una marca o tamaño inválido se diagnostica sin reinterpretar el archivo como ISO.
+del último bloque presente y límite de disco efectivo. La capa comprueba la disposición CISO
+contra un límite efectivo suministrado por el llamante. La cabecera GameCube se corrobora en
+IO-03.3. Una marca o tamaño inválido se diagnostica sin reinterpretar el archivo como ISO.
 En el contrato de producción, los metadatos y archivos requeridos deben tener cobertura física
 completa. La inspección puede mostrar ceros virtuales y su procedencia sin acreditar bytes originales.
 [Contenedor, guardas y resultados](02_ciso_container.md)
@@ -135,6 +135,45 @@ opacos. Un sufijo incompatible se señala y la vista base conserva sus propias c
 los hashes declarados permanecen como metadatos sin verificar. La salida CISO con ceros virtuales
 carece de una garantía de reconstrucción fiel. No se reconstruye relleno ni se modifica la entrada.
 [Campos NKit v2 y límites](02_ciso_container.md#metadatos-nkit-v2-observados)
+
+### Interfaz de IO-03.2
+
+`XdDisc` posee una fuente de IO-03.1 durante toda su vida. Inicialícese con
+`XD_DISC_INIT` o `xd_disc_init`. Una apertura fallida deja la vista cerrada y
+`xd_disc_close` admite llamadas repetidas. Las llamadas requieren serialización
+por vista, sin cursor compartido. Se pueden usar vistas independientes en paralelo.
+Ciérrese la vista antes de `fork`. `xd_disc_info` revalida la fuente y expone el
+tamaño físico, lógico, perfil de garantía y metadatos de contenedor. Los errores
+de IO-03.1 se conservan en `XdDiscResult.source_error` con `XD_DISC_SOURCE_ERROR`.
+Los demás códigos distinguen errores propios del contenedor y del rango.
+
+| Selección o error | Contrato |
+|---|---|
+| `XD_DISC_ISO` | Límite lógico igual al tamaño físico, incluido cero. Requiere `XD_DISC_SIZE_UNSPECIFIED`. Una firma completa CISO devuelve `FORMAT_MISMATCH` |
+| `XD_DISC_AUTO` | Sondea exclusivamente la firma de cuatro bytes CISO. Sin coincidencia completa devuelve `UNKNOWN_FORMAT` |
+| `XD_DISC_CISO` | Firma completa y estructura dentro del perfil. Sin firma devuelve `FORMAT_MISMATCH` si hay cuatro bytes. Menos de cuatro bytes, cabecera o cuerpo incompleto, bloque cero y marcas fuera de 0/1 devuelven `MALFORMED` |
+| `UNSUPPORTED` | Bloque superior al límite inicial de 2 MiB. Es una política de alcance de esta implementación. Los bloques menores, incluidos los no potencias de dos, se aceptan mediante la misma traducción |
+| `AMBIGUOUS_LAYOUT` | Falta el tamaño efectivo, excede la capacidad del mapa o deja un bloque presente completamente fuera de la vista |
+
+El límite de CISO es un número de bytes indicado por el llamante mediante
+`ciso_logical_size`, independiente del sufijo. Una última ranura presente puede
+tener relleno físico fuera del límite lógico. Las omisiones al final siguen
+dentro de la vista cuando las cubre el límite declarado. El índice prefijo ocupa
+65.522 bytes y se construye en una pasada por 32.760 entradas. Cada traducción
+de bloque cuesta tiempo constante. Una lectura recorre solo los tramos solicitados,
+con una ventana provisional de hasta 1 MiB. La API ofrece lectura exacta, que
+conserva el destino en caso de fallo. Una longitud cero admite destino nulo
+hasta el final incluido y comprueba la fuente sin leer datos.
+
+`xd_disc_coverage` distingue datos almacenados y ceros virtuales e indica cuánto
+queda del bloque dentro del límite lógico. El indicio NKit se activa únicamente
+para el perfil de metadatos coherente. Se reconoce la forma histórica con
+bloques de 2 MiB, banderas `0x005f`, cabecera de 68 bytes y mapa de 508 bytes.
+Se distinguen ausencia, sufijo opaco, perfil coherente, truncamiento,
+incompatibilidad e incoherencia. Un sufijo ajeno o inconsistente deja intactas
+la traducción y sus cotas. Los valores declarados permanecen sin verificar y
+ningún byte del sufijo se entrega en la vista lógica.
+[API de disco](../../tools/extractor/include/xd_disc.h)
 
 ## GameCube, FST y alcance regional
 

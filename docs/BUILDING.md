@@ -155,7 +155,7 @@ bash tools/extractor/tests/io/run_linux_isolated.sh "$(pwd -P)"
 El lanzador usa namespaces privados de montaje, PID y red y una raíz temporal en
 ext4. Prepara una copia de fuentes y un fixture sintético ajeno, expone las
 herramientas Linux en solo lectura y deja fuera el repositorio original, la
-coordinación, los montajes de Windows y la interoperabilidad. Cierra los
+coordinación, los montajes de Windows y las rutas de interoperabilidad de WSL. Cierra los
 descriptores heredados salvo la entrada nula y los canales de salida. El proceso
 de pruebas verifica UID, GID, capacidades, `NoNewPrivs`, raíz, montajes, red y
 descriptores desde dentro de la sesión. La configuración global, las cuentas y
@@ -163,6 +163,14 @@ los permisos del sistema se conservan. Se elimina el directorio temporal al sali
 Si el aislamiento no se acredita, el lanzador falla. El ámbito de esta protección
 es la ejecución del código de pruebas revisado. Root de WSL y el administrador
 de Windows pueden iniciar procesos fuera de ella.
+
+**L-F-01 de IO-03.1.** La auditoría pudo crear un socket `AF_VSOCK` dentro del
+entorno aislado. No se intentó ninguna conexión al anfitrión. La observación no
+demuestra que haya un servicio accesible ni que se produjera comunicación. El
+aislamiento de red comprobado puede dejar canales hacia el anfitrión fuera de
+su alcance. El lanzador sigue autorizado para las pruebas sintéticas controladas.
+Antes de probar entradas comerciales o potencialmente hostiles queda pendiente
+evaluar una restricción específica de este canal.
 
 En Windows, cargue el entorno x64 de la instancia estable de VS 2022. En la
 configuración MSVC use `-G "Visual Studio 17 2022" -A x64 -T v143` y fije
@@ -176,3 +184,12 @@ La matriz de Windows omite ASan cuando su componente de MSVC está ausente.
 
 [Contrato de lectura](formats/16_extractor_architecture.md#interfaz-de-io-031) ·
 [Perfiles y garantías](formats/17_extractor_validation_and_security.md#perfiles-de-io-031-read-01)
+
+## 8. Disco lógico ISO/CISO (IO-03.2)
+
+La biblioteca `xd_extractor_disc` forma parte de la misma compilación de PC.
+CTest añade `disc.native`, `disc.sparse` y `disc.faults` a los casos de IO-03.1.
+La matriz Linux ejecuta ambos conjuntos mediante el lanzador anterior. Los
+archivos generados son sintéticos y se crean en el directorio de compilación
+temporal. La prueba dispersa se informa como omitida si el sistema de archivos
+no ofrece el soporte necesario. [Contrato de la vista lógica](formats/16_extractor_architecture.md#interfaz-de-io-032)

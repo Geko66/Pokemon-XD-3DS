@@ -16,7 +16,7 @@ propias. Los módulos de lectura se prueban con vistas inventadas antes de integ
 | Subhito | Objetivo, dependencias y alcance | Interfaz, archivos previstos y entregables | Aceptación y pruebas | Riesgos, bloqueo y exclusiones |
 |---|---|---|---|---|
 | IO-03.1 | Preparar PC, compilación C11/CMake, presupuesto, fuente posicionada y adaptador IO-01. Depende de IO-01, autorización específica y comprobación previa del entorno de ambos hosts. | `tools/extractor/CMakeLists.txt`, `src/io`, `src/session`, `tests/io`. Contratos de apertura, estabilidad, tamaño y lectura exacta, más dobles de pruebas. | T-ARC-01, T-READ-01 y T-READ-02. Offset de 64 bits, destino intacto en fallo, concurrencia de fuente con los estados definidos y compilación Windows/Linux. | Bloquean incompatibilidades de IO-01, la cadena de herramientas incompleta o una garantía de lectura insuficiente para el alcance prometido. Quedan fuera formatos, escritura y cambios al núcleo de consola. |
-| IO-03.2 | Entregar vistas lógicas ISO y CISO, con cobertura y metadatos NKit. Depende de IO-03.1. | `src/disc_views` y `tests/disc_views`. Subvista lógica, traducción física y reporte de sufijo. | T-READ-02, T-CISO-01 y T-NKIT-01. Cruces de bloque, omitidos, truncamientos, capacidad distinta del disco efectivo y sufijo opaco sin interferencias. | Bloquea un mapa que no se pueda acotar o una variante cuya aceptación exacta no esté justificada. Quedan fuera restauración NKit, Wii y otras variantes CISO. |
+| IO-03.2 | Entregar vistas lógicas ISO y CISO, con cobertura y metadatos NKit. Depende de IO-03.1. | `tools/extractor/src/io/xd_disc*.c` y `tools/extractor/tests/io/test_disc*.c`. Vista lógica, traducción física y reporte de sufijo. Las rutas permiten usar el lanzador aislado aprobado sin cambios. | T-READ-02, T-CISO-01 y T-NKIT-01. Cruces de bloque, omitidos, truncamientos, capacidad distinta del disco efectivo y sufijo opaco sin interferencias. | El llamante aporta el tamaño efectivo de CISO. Quedan fuera restauración NKit, Wii y otras variantes CISO. |
 | IO-03.3 | Identificar GameCube y enumerar FST y sus rutas de origen. Depende de IO-03.2 e IO-01. | `src/gamecube`, `tests/gamecube`. Descriptor de edición, vista FST y recorrido estable por índice. | T-FST-01, T-FST-02 y T-REG-01. Padres y finales válidos, nombres en bytes, rangos, solapes y revisiones distinguidas. | Bloquean cotas dudosas o asignación de región/revisión ambigua para extracción. La enumeración no escribe rutas y el DOL no se usa para matching en este subhito. |
 | IO-03.4 | Reconocer FSYS, descriptores, bloque final, cobertura y estado de compresión. Depende de IO-03.3. | `src/fsys` y `tests/fsys`. Enumeración de miembros y vistas con metadatos preservados. | T-FSYS-01 a T-FSYS-03. 0 miembros válido, nombres repetidos preservados, conteos separados de positivos y vacíos en el límite. Alineación observada sin uso como rechazo general. | Bloquea confundir metadatos con miembros o una definición ambigua del límite de datos. Quedan fuera descompresión y clasificación semántica. Variantes opacas se pueden conservar por FST. |
 | IO-03.5 | Implementar el dialecto experimental LZSS con validación estricta. Depende de IO-03.4 para el rango y los tamaños. | `src/lzss` y `tests/lzss`. Estado de descodificación, contadores y sumidero provisional independiente de filesystem. | T-LZ-01 y T-LZ-02. Toda la cola inicial de 18 celdas cubierta, solapes, avances circulares, truncamientos, exactitud de consumo/salida y cuotas. | Bloquean discrepancias del contrato estricto o salida aceptada en fallo. La equivalencia con la inicialización nativa permanece abierta. Se excluyen encoder y modos de producción tolerantes. |
@@ -36,10 +36,22 @@ privilegios sobre ext4.
 
 La implementación incluye el adaptador a IO-01, las ventanas acotadas y las pruebas
 sintéticas aplicables de T-ARC-01 y T-READ-01. T-READ-02 se cubre en sus rangos de
-representación y la lectura física de archivos dispersos. La equivalencia de vista
-ISO y sus operaciones propias queda en IO-03.2. La lease de lectura conserva su
+representación y la lectura física de archivos dispersos. El director cerró
+IO-03.1 tras su verificación final. IO-03.2 aporta la equivalencia de las vistas
+sintéticas ISO y CISO. La lease de lectura conserva su
 clasificación candidata. [Compilación y pruebas de PC](../BUILDING.md#7-lector-posicionado-de-pc-io-031) ·
 [Perfiles de IO-03.1](17_extractor_validation_and_security.md#perfiles-de-io-031-read-01)
+
+**IO-03.3 e informativo I-01.** Justificar el tamaño lógico efectivo que la capa
+GameCube entrega a CISO, con evidencia de identidad y extensión independiente
+de los metadatos declarados por NKit. La referencia nominal para una imagen
+GameCube convencional completa es 1.459.978.240 bytes (`0x57058000`). Con
+bloques de 2 MiB, son 696 bloques completos y un último bloque parcial de
+360.448 bytes, que requieren 697 posiciones lógicas del mapa. Esta referencia
+se aplica al perfil convencional completo. El backend CISO sigue usando el
+tamaño efectivo que proporciona el llamante.
+[Disco GameCube](01_gamecube_disc.md) · [Contenedor CISO](02_ciso_container.md) ·
+[Comparación regional](03_regional_disc_comparison.md)
 
 **IO-03.7-A.** Además de aprobar el proveedor, cerrar el esquema normativo privado y público
 antes de empezar el serializador, con vectores y verificación byte a byte.

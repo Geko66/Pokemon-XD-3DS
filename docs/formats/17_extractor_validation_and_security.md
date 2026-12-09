@@ -248,6 +248,14 @@ error de alcance sin resolver impide marcar el trabajo como completo.
 
 ## Casos sintéticos
 
+En IO-03.2 la revalidación de IO-03.1 cubre la interpretación de la cabecera y el
+mapa, y los límites de cada lectura. Una ventana CISO compuesta solo por huecos
+hace la comprobación inicial y la final aunque genere sus datos sin leer el
+cuerpo físico. Las consultas y las lecturas no elevan el perfil de garantía ni
+recuperan una fuente invalidada. El sufijo comienza tras los bloques presentes
+completos y solo sirve como metadato de contenedor. La ventana entre comprobación
+final y publicación sigue pendiente de IO-03.7-B.
+
 Se planifican fixtures inventados, pequeños y versionables, con valores esperados calculados
 independientemente. Los rangos amplios y los errores de host usan dobles de prueba o
 archivos temporales sintéticos. Los ejemplos constituyen especificación de pruebas.
