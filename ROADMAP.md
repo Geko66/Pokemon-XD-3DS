@@ -182,7 +182,9 @@ en consola sigue pendiente donde corresponda.
   [Ejecución 48413453877](https://github.com/Geko66/Pokemon-XD-3DS/actions/runs/48413453877)
 - ✅ **IO-03.3 — Identificación GameCube, cabecera y FST.** Cerrado formalmente
   tras verificación final independiente **PASS** del commit
-  `e0c3c816e3515b5048a7597d46b67ba285be029f`. Se verificaron 16 archivos,
+  `e0c3c816e3515b5048a7597d46b67ba285be029f`, publicado en `main`.
+  La publicación conjunta con M1-CI.2 se cerró con verificación **PASS**.
+  Se verificaron 16 archivos,
   13 idénticos a la instantánea auditada y tres con ajustes documentales
   autorizados. La auditoría registró cero hallazgos CRITICAL, HIGH, MEDIUM
   o LOW y siete informativos. La validación fue exclusivamente sintética.
@@ -200,14 +202,23 @@ en consola sigue pendiente donde corresponda.
   de `AF_VSOCK` antes de usar entradas comerciales o potencialmente hostiles.
   [Implementación](docs/formats/20_gamecube_fst_implementation.md)
 - 🟡 **M1-CI.2 — Integración continua del extractor PC.** Auditoría local
-  independiente **PASS** y consolidación pendiente de verificación final.
+  independiente y verificación final local **PASS**.
   Validación YAML local y 10/10 configuraciones CMake/CTest reproducidas.
   Pasaron 44 pruebas en Windows y 66 en Linux. Las seis omisiones Linux de
   `source.linux_foreign` quedaron registradas. El lanzador aprobado ejecutó
   96 pruebas sin omisiones en su propia matriz. Las 39 pruebas negativas
   independientes dieron el resultado esperado.
-  La primera ejecución de GitHub Actions está pendiente. La publicación de
-  IO-03.3 y M1-CI.2 sigue sin autorización.
+  La primera ejecución remota terminó **FAIL** con 8/10 configuraciones
+  satisfactorias. H-1 afectó a clang-cl Debug y Release en Windows. El
+  resolver devolvió dos rutas de Ninja y PowerShell las convirtió en una
+  sola cadena al invocar el ejecutable, antes de configurar CMake.
+  H-1 se resolvió localmente en M1-CI.2-R1 al seleccionar el Ninja incluido
+  en la instancia estable de Visual Studio 2022. La auditoría independiente
+  de R1 obtuvo **PASS**. M1-CI.2-R1.1 resolvió localmente LOW-1 al admitir
+  formatos de versión documentados y LOW-2 al seleccionar el `rc.exe` x64
+  del SDK de `vcvars64`. La auditoría independiente de R1.1 obtuvo **PASS**.
+  La consolidación queda pendiente de verificación final. La segunda
+  ejecución remota sigue pendiente y la publicación carece de autorización.
   [Validación de CI del extractor](docs/BUILDING.md#10-ci-del-extractor-pc-m1-ci2)
 - ⬜ **IO-03.4 a IO-03.8 e IO-04.** Pendientes. IO-03.4 espera la validación
   remota y el cierre de M1-CI.2. La validación comercial sigue pendiente y

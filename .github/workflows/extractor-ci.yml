@@ -63,10 +63,37 @@ jobs:
             $llvm = Join-Path $vs 'VC\Tools\Llvm\x64\bin'
             $clang = Join-Path $llvm 'clang-cl.exe'
             $linker = Join-Path $llvm 'lld-link.exe'
-            $ninja = (Get-Command ninja.exe -CommandType Application).Source
-            $rc = (Get-Command rc.exe -CommandType Application).Source
+            # Use the Ninja bundled with this stable Visual Studio instance.
+            [string]$ninja = Join-Path $vs 'Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.exe'
+            if (-not (Test-Path -LiteralPath $ninja -PathType Leaf)) { throw "Visual Studio Ninja executable not found: $ninja" }
+            $sdkVersion = ([string]$env:WindowsSDKVersion).TrimEnd('\')
+            if (-not [IO.Path]::IsPathRooted([string]$env:WindowsSdkBinPath) -or
+                $sdkVersion -cnotmatch '\A[0-9]+(?:\.[0-9]+){3}\z') {
+              throw 'vcvars64 did not select a versioned Windows SDK bin directory'
+            }
+            [string]$rc = Join-Path $env:WindowsSdkBinPath "$sdkVersion\x64\rc.exe"
+            if (-not (Test-Path -LiteralPath $rc -PathType Leaf)) { throw "Windows SDK resource compiler not found: $rc" }
+            Write-Host "Windows SDK resource compiler: $rc"
+
+            # Validate the selected SDK tool by compiling a resource in the temporary build directory.
+            [void][IO.Directory]::CreateDirectory($build)
+            $rcSource = Join-Path $build 'verify-sdk.rc'
+            $rcOutput = Join-Path $build 'verify-sdk.res'
+            Set-Content -LiteralPath $rcSource -Encoding Ascii -Value @('1 RCDATA', 'BEGIN', '  0x5844', 'END')
+            Invoke-Checked $rc @('/fo', $rcOutput, $rcSource)
+            if (-not (Test-Path -LiteralPath $rcOutput -PathType Leaf) -or (Get-Item -LiteralPath $rcOutput).Length -eq 0) {
+              throw 'Windows SDK resource compiler produced no resource'
+            }
+
             Invoke-Checked $clang @('--version')
-            Invoke-Checked $ninja @('--version')
+            $ninjaVersion = @(& $ninja --version)
+            if ($LASTEXITCODE -ne 0) { throw "Visual Studio Ninja --version exited with ${LASTEXITCODE}: $($ninjaVersion -join ' ')" }
+            # Accept upstream release/development versions and documented Kitware variants.
+            $ninjaVersionPattern = '\A[0-9]+\.[0-9]+\.[0-9]+(?:\.git(?:\.kitware\.(?:jobserver-pipe-1|jobserver-1(?:\.msvcdepfile-1)?|dyndep-1\.jobserver-1))?)?\z'
+            if ($ninjaVersion.Count -ne 1 -or $ninjaVersion[0] -cnotmatch $ninjaVersionPattern) {
+              throw "Unexpected Visual Studio Ninja version: $($ninjaVersion -join ' ')"
+            }
+            Write-Host "Ninja: $ninja ($($ninjaVersion[0]))"
             $configure += @('-G', $generator, "-DCMAKE_BUILD_TYPE=$type", "-DCMAKE_MAKE_PROGRAM:FILEPATH=$ninja",
                             "-DCMAKE_C_COMPILER:FILEPATH=$clang", "-DCMAKE_LINKER:FILEPATH=$linker",
                             "-DCMAKE_RC_COMPILER:FILEPATH=$rc")

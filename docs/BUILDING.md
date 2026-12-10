@@ -205,8 +205,8 @@ carece de ese soporte. El doble de fuente del caso de fallos no requiere
 archivos.
 
 La última CI pública cubre el aislamiento del núcleo, sus pruebas históricas,
-la compilación 3DS y el DCO en pull requests. El workflow del extractor
-implementado en M1-CI.2 está pendiente de su primera ejecución remota.
+la compilación 3DS y el DCO en pull requests. IO-03.3 está cerrado y publicado.
+La publicación conjunta con M1-CI.2 obtuvo verificación final **PASS**.
 [Contrato y pruebas de GameCube/FST](formats/20_gamecube_fst_implementation.md)
 
 ## 10. CI del extractor PC (M1-CI.2)
@@ -251,20 +251,55 @@ requerida. Sus comprobaciones del entorno aislado siguen siendo independientes
 de la CI pública. La evaluación de `AF_VSOCK` sigue pendiente y la lease
 de Linux conserva su clasificación candidata.
 
-### Primera ejecución remota
+### Primera ejecución remota y correcciones R1 y R1.1
 
-La auditoría local obtuvo **PASS**. Las versiones de herramientas indicadas en
-los inventarios oficiales son previsiones. En la primera ejecución remota,
-registrar por configuración el sistema operativo, la imagen del runner, el
-compilador, CMake, CTest, el generador y los sanitizadores efectivos, así como
-las pruebas ejecutadas, superadas, fallidas y omitidas.
+La verificación final local obtuvo **PASS**. La primera ejecución remota
+terminó **FAIL** con 8/10 configuraciones satisfactorias. MSVC Debug y Release
+superaron 11 pruebas cada una. Los seis trabajos Linux superaron 11 pruebas
+cada uno, incluida `source.linux_lease`, y omitieron
+`source.linux_foreign` por falta de un fixture de otro propietario. MSVC
+superó `source.windows_permissions`. El token efectivo del runner quedó
+sin observar.
+[Primera ejecución del extractor](https://github.com/Geko66/Pokemon-XD-3DS/actions/runs/48532857741)
 
-En Linux, una omisión por falta de soporte de leases queda fuera del recuento
-de pruebas superadas. Un check verde por sí solo deja sin acreditar la
-cobertura de leases. Mantener la cobertura con el lanzador local aprobado y
-las garantías de estabilidad vigentes.
+H-1 afectó a clang-cl Debug y Release. `Get-Command ninja.exe` devolvió
+las rutas de Chocolatey y Visual Studio. El parámetro `[string]` de la
+función de ejecución las convirtió en un solo nombre de comando y el
+paso falló antes de configurar CMake.
 
-En Windows, comprobar los privilegios efectivos del runner, el resultado y
-las precondiciones de `source.windows_permissions`. Verificar que la prueba
-acredita la denegación prevista y descartar éxitos falsos derivados de
-privilegios administrativos.
+M1-CI.2-R1 resolvió H-1 localmente y obtuvo **PASS** en la auditoría
+independiente. Usa exclusivamente
+`Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.exe` de la
+instancia estable de Visual Studio 2022 seleccionada por el workflow, con
+independencia del orden y número de entradas del `PATH`. Comprueba que la
+ruta apunta a un archivo, exige código cero de `--version`, registra la
+ruta y versión y pasa un único `CMAKE_MAKE_PROGRAM` a CMake.
+
+R1.1 resolvió LOW-1 y LOW-2 localmente y obtuvo **PASS** en la auditoría
+independiente. Para LOW-1, exige una sola línea con tres componentes numéricos
+`X.Y.Z`. Admite el sufijo upstream `.git` y los sufijos de Kitware
+`.git.kitware.jobserver-pipe-1`, `.git.kitware.jobserver-1`,
+`.git.kitware.jobserver-1.msvcdepfile-1` y
+`.git.kitware.dyndep-1.jobserver-1`. La versión del ejecutable incluido
+en Visual Studio Enterprise del runner queda por observar. CMake configura
+y compila con el Ninja seleccionado para comprobar la compatibilidad efectiva.
+El caso `1.12.1.git.kitware.jobserver-1` pasa de rechazo esperado en R1 a
+aceptación en R1.1.
+[Ninja estable](https://github.com/ninja-build/ninja/blob/v1.13.2/src/version.cc) ·
+[Ninja de desarrollo](https://github.com/ninja-build/ninja/blob/master/src/version.cc) ·
+[Kitware jobserver-pipe](https://raw.githubusercontent.com/Kitware/ninja/v1.13.2.g7659b.kitware.jobserver-pipe-1/src/version.cc) ·
+[Kitware jobserver](https://raw.githubusercontent.com/Kitware/ninja/v1.11.1.g95dee.kitware.jobserver-1/src/version.cc) ·
+[Kitware msvcdepfile](https://raw.githubusercontent.com/Kitware/ninja/v1.12.1.g4aa57.kitware.jobserver-1.msvcdepfile-1/src/version.cc) ·
+[Kitware dyndep](https://raw.githubusercontent.com/Kitware/ninja/v1.9.0.g5b44b.kitware.dyndep-1.jobserver-1/src/version.cc)
+
+Para LOW-2, R1.1 construye la ruta a `rc.exe` con `WindowsSdkBinPath`,
+`WindowsSDKVersion` y el subdirectorio `x64` del SDK seleccionado por
+`vcvars64`. Prueba la herramienta compilando un recurso `RCDATA` temporal
+con `/fo` y entrega una sola ruta a `CMAKE_RC_COMPILER`. Un SDK incompatible,
+un ejecutable ausente o un fallo al compilar el recurso detienen el paso.
+[Entorno x64 de Visual Studio](https://learn.microsoft.com/en-us/cpp/build/building-on-the-command-line?view=msvc-170) ·
+[Compilador de recursos](https://learn.microsoft.com/en-us/windows/win32/menurc/using-rc-the-rc-command-line-)
+
+La consolidación queda pendiente de verificación final. La segunda ejecución
+remota está pendiente y la publicación carece de autorización. IO-03.4 y la
+validación comercial siguen pendientes.
