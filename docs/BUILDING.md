@@ -204,6 +204,67 @@ pruebas que necesitan una ISO dispersa se registran como omitidas si el host
 carece de ese soporte. El doble de fuente del caso de fallos no requiere
 archivos.
 
-La CI pública sigue cubriendo solo el aislamiento del núcleo, sus pruebas
-históricas, la compilación 3DS y el DCO en pull requests. M1-CI.2 queda pendiente.
+La última CI pública cubre el aislamiento del núcleo, sus pruebas históricas,
+la compilación 3DS y el DCO en pull requests. El workflow del extractor
+implementado en M1-CI.2 está pendiente de su primera ejecución remota.
 [Contrato y pruebas de GameCube/FST](formats/20_gamecube_fst_implementation.md)
+
+## 10. CI del extractor PC (M1-CI.2)
+
+`extractor-ci.yml` usa las pruebas de CTest registradas en el extractor. Se
+activa en push y pull request sin filtros de rutas. Cada combinación usa
+un directorio de compilación nuevo. `ci.yml` conserva los trabajos del núcleo,
+Nintendo 3DS y DCO. [Workflow del extractor](../.github/workflows/extractor-ci.yml)
+
+| Runner | Compilador y generador | Configuraciones |
+|---|---|---|
+| `windows-2022` x64 | MSVC v143 en Visual Studio 17 2022 | Debug y Release, con `--config` y `ctest -C` |
+| `windows-2022` x64 | clang-cl x64 de la instancia VS 2022 con Ninja | Debug y Release, con `CMAKE_BUILD_TYPE` |
+| `ubuntu-24.04` x64 | GCC y Clang de `/usr/bin` con Unix Makefiles | Debug, Release y Debug con ASan y UBSan combinados, cada uno con `CMAKE_BUILD_TYPE` |
+
+El workflow consulta el sistema, la versión de imagen, el compilador, CMake
+y CTest. Elige una instancia estable VS 2022 y usa herramientas ya instaladas.
+Las etiquetas de imagen fijan la familia del entorno y las versiones de
+parche se registran en cada ejecución. El checkout oficial está fijado al
+commit de v7.0.1, con credenciales sin persistir y permiso de lectura del
+contenido. [Runners oficiales](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) ·
+[Release de checkout](https://github.com/actions/checkout/releases/tag/v7.0.1)
+
+El workflow mantiene `/W4 /WX` o `-Wall -Wextra -Wpedantic -Werror` según
+la cadena. CTest usa `--no-tests=error` y muestra tanto fallos como omisiones.
+En Linux, `-DXD_EXTRACTOR_SANITIZER=address,undefined` instrumenta compilación
+y enlace en GCC y Clang. Se mantiene la detección de fugas y se detiene ante
+diagnósticos. Los modos individuales `address` y `undefined` siguen
+disponibles. Windows usa Debug y Release sin sanitizadores en este workflow.
+
+La CI Linux corre las pruebas bajo el usuario normal del runner. Las pruebas
+de permisos, lease y señales dependen del usuario y las capacidades del
+sistema de archivos. La lease candidata puede omitirse con código 77 si el
+sistema no la admite. `source.linux_foreign` se registra como omitida sin un
+fixture sintético de otro propietario. Las pruebas de archivos dispersos
+miden la asignación y pueden registrar una omisión si falta soporte. La
+matriz pública no sube imágenes, binarios ni otros artefactos.
+
+Conservar la matriz local de seguridad con el lanzador aprobado de la sección 7.
+Se ejecuta con `xd3ds-test`, un fixture sintético de otro propietario y lease
+requerida. Sus comprobaciones del entorno aislado siguen siendo independientes
+de la CI pública. La evaluación de `AF_VSOCK` sigue pendiente y la lease
+de Linux conserva su clasificación candidata.
+
+### Primera ejecución remota
+
+La auditoría local obtuvo **PASS**. Las versiones de herramientas indicadas en
+los inventarios oficiales son previsiones. En la primera ejecución remota,
+registrar por configuración el sistema operativo, la imagen del runner, el
+compilador, CMake, CTest, el generador y los sanitizadores efectivos, así como
+las pruebas ejecutadas, superadas, fallidas y omitidas.
+
+En Linux, una omisión por falta de soporte de leases queda fuera del recuento
+de pruebas superadas. Un check verde por sí solo deja sin acreditar la
+cobertura de leases. Mantener la cobertura con el lanzador local aprobado y
+las garantías de estabilidad vigentes.
+
+En Windows, comprobar los privilegios efectivos del runner, el resultado y
+las precondiciones de `source.windows_permissions`. Verificar que la prueba
+acredita la denegación prevista y descartar éxitos falsos derivados de
+privilegios administrativos.

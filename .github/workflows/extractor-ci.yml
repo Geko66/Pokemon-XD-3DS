@@ -1,0 +1,126 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 XD-3DS contributors
+name: Extractor PC
+
+'on': [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows ${{ matrix.compiler }} ${{ matrix.build_type }}
+    runs-on: windows-2022
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [msvc, clang-cl]
+        build_type: [Debug, Release]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Configure, build and test
+        shell: pwsh
+        env:
+          EXTRACTOR_COMPILER: ${{ matrix.compiler }}
+          EXTRACTOR_BUILD_TYPE: ${{ matrix.build_type }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Invoke-Checked([string]$program, [string[]]$arguments) {
+            & $program @arguments
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $vs = & $vswhere -latest -products '*' -version '[17.0,18.0)' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if ($LASTEXITCODE -ne 0 -or -not $vs) { throw 'Visual Studio 2022 x64 toolchain unavailable' }
+          Write-Host "OS: $([System.Environment]::OSVersion.VersionString)"
+          Write-Host "Runner: $env:ImageOS $env:ImageVersion"
+          Write-Host "Visual Studio 2022: $vs"
+          Invoke-Checked cmake @('--version')
+          Invoke-Checked ctest @('--version')
+
+          $type = $env:EXTRACTOR_BUILD_TYPE
+          $build = Join-Path $env:RUNNER_TEMP "xd-extractor-$env:EXTRACTOR_COMPILER-$type"
+          $configure = @('-S', 'tools/extractor', '-B', $build, '-DBUILD_TESTING=ON', '-DXD_EXTRACTOR_SANITIZER=')
+          if ($env:EXTRACTOR_COMPILER -eq 'msvc') {
+            $generator = 'Visual Studio 17 2022'
+            $configure += @('-G', $generator, '-A', 'x64', '-T', 'v143', "-DCMAKE_GENERATOR_INSTANCE=$vs")
+          } else {
+            $generator = 'Ninja'
+            $vcvars = Join-Path $vs 'VC\Auxiliary\Build\vcvars64.bat'
+            $toolchainEnv = & cmd.exe /d /c ('call "' + $vcvars + '" && set')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $allowed = '^(Path|INCLUDE|LIB|LIBPATH|VCINSTALLDIR|VCToolsInstallDir|VCToolsVersion|VSINSTALLDIR|WindowsSdkDir|WindowsSDKVersion|WindowsSdkBinPath|UniversalCRTSdkDir|UCRTVersion|VSCMD_ARG_TGT_ARCH)=(.*)$'
+            foreach ($line in $toolchainEnv) {
+              if ($line -match $allowed) {
+                [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2], 'Process')
+              }
+            }
+            if ($env:VSCMD_ARG_TGT_ARCH -ne 'x64') { throw 'Expected an x64 compiler environment' }
+            $llvm = Join-Path $vs 'VC\Tools\Llvm\x64\bin'
+            $clang = Join-Path $llvm 'clang-cl.exe'
+            $linker = Join-Path $llvm 'lld-link.exe'
+            $ninja = (Get-Command ninja.exe -CommandType Application).Source
+            $rc = (Get-Command rc.exe -CommandType Application).Source
+            Invoke-Checked $clang @('--version')
+            Invoke-Checked $ninja @('--version')
+            $configure += @('-G', $generator, "-DCMAKE_BUILD_TYPE=$type", "-DCMAKE_MAKE_PROGRAM:FILEPATH=$ninja",
+                            "-DCMAKE_C_COMPILER:FILEPATH=$clang", "-DCMAKE_LINKER:FILEPATH=$linker",
+                            "-DCMAKE_RC_COMPILER:FILEPATH=$rc")
+          }
+          Write-Host "Compiler: $env:EXTRACTOR_COMPILER; generator: $generator; configuration: $type; sanitizers: none"
+          Invoke-Checked cmake $configure
+          Invoke-Checked cmake @('--build', $build, '--config', $type, '--parallel', '2', '--verbose')
+          Invoke-Checked ctest @('--test-dir', $build, '-C', $type, '--no-tests=error', '--output-on-failure', '--verbose')
+
+  linux:
+    name: Linux ${{ matrix.compiler }} ${{ matrix.mode }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+        mode: [Debug, Release, ASan-UBSan]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Configure, build and test
+        shell: bash
+        env:
+          EXTRACTOR_COMPILER: ${{ matrix.compiler }}
+          EXTRACTOR_MODE: ${{ matrix.mode }}
+        run: |
+          set -euo pipefail
+          type="$EXTRACTOR_MODE"
+          sanitizer=''
+          if [[ "$type" == ASan-UBSan ]]; then
+            type=Debug
+            sanitizer=address,undefined
+            export ASAN_OPTIONS=detect_leaks=1:halt_on_error=1
+            export UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
+            printf 'ASAN_OPTIONS=%s\nUBSAN_OPTIONS=%s\n' "$ASAN_OPTIONS" "$UBSAN_OPTIONS"
+          fi
+          compiler="/usr/bin/$EXTRACTOR_COMPILER"
+          generator='Unix Makefiles'
+          build=$(mktemp -d "$RUNNER_TEMP/xd-extractor.XXXXXXXX")
+          cat /usr/lib/os-release
+          uname -sr
+          printf 'Runner: %s %s\n' "${ImageOS:-unknown}" "${ImageVersion:-unknown}"
+          id
+          test "$(id -u)" -ne 0
+          findmnt -no FSTYPE -T "$build"
+          printf 'Compiler: %s; generator: %s; configuration: %s; sanitizers: %s\n' \
+            "$compiler" "$generator" "$type" "${sanitizer:-none}"
+          "$compiler" --version
+          cmake --version
+          ctest --version
+          cmake -S tools/extractor -B "$build" -G "$generator" \
+            "-DCMAKE_C_COMPILER=$compiler" "-DCMAKE_BUILD_TYPE=$type" \
+            -DBUILD_TESTING=ON "-DXD_EXTRACTOR_SANITIZER=$sanitizer"
+          cmake --build "$build" --parallel 2 --verbose
+          ctest --test-dir "$build" --no-tests=error --output-on-failure --verbose
