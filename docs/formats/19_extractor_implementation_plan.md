@@ -17,8 +17,8 @@ propias. Los módulos de lectura se prueban con vistas inventadas antes de integ
 |---|---|---|---|---|
 | IO-03.1 | Preparar PC, compilación C11/CMake, presupuesto, fuente posicionada y adaptador IO-01. Depende de IO-01, autorización específica y comprobación previa del entorno de ambos hosts. | `tools/extractor/CMakeLists.txt`, `src/io`, `src/session`, `tests/io`. Contratos de apertura, estabilidad, tamaño y lectura exacta, más dobles de pruebas. | T-ARC-01, T-READ-01 y T-READ-02. Offset de 64 bits, destino intacto en fallo, concurrencia de fuente con los estados definidos y compilación Windows/Linux. | Bloquean incompatibilidades de IO-01, la cadena de herramientas incompleta o una garantía de lectura insuficiente para el alcance prometido. Quedan fuera formatos, escritura y cambios al núcleo de consola. |
 | IO-03.2 | Entregar vistas lógicas ISO y CISO, con cobertura y metadatos NKit. Depende de IO-03.1. | `tools/extractor/src/io/xd_disc*.c` y `tools/extractor/tests/io/test_disc*.c`. Vista lógica, traducción física y reporte de sufijo. Las rutas permiten usar el lanzador aislado aprobado sin cambios. | T-READ-02, T-CISO-01 y T-NKIT-01. Cruces de bloque, omitidos, truncamientos, capacidad distinta del disco efectivo y sufijo opaco sin interferencias. | El llamante aporta el tamaño efectivo de CISO. Quedan fuera restauración NKit, Wii y otras variantes CISO. |
-| IO-03.3 | Identificar GameCube y enumerar FST y sus rutas de origen. Depende de IO-03.2 e IO-01. | `src/gamecube`, `tests/gamecube`. Descriptor de edición, vista FST y recorrido estable por índice. | T-FST-01, T-FST-02 y T-REG-01. Padres y finales válidos, nombres en bytes, rangos, solapes y revisiones distinguidas. | Bloquean cotas dudosas o asignación de región/revisión ambigua para extracción. La enumeración no escribe rutas y el DOL no se usa para matching en este subhito. |
-| IO-03.4 | Reconocer FSYS, descriptores, bloque final, cobertura y estado de compresión. Depende de IO-03.3. | `src/fsys` y `tests/fsys`. Enumeración de miembros y vistas con metadatos preservados. | T-FSYS-01 a T-FSYS-03. 0 miembros válido, nombres repetidos preservados, conteos separados de positivos y vacíos en el límite. Alineación observada sin uso como rechazo general. | Bloquea confundir metadatos con miembros o una definición ambigua del límite de datos. Quedan fuera descompresión y clasificación semántica. Variantes opacas se pueden conservar por FST. |
+| IO-03.3 | Identificar GameCube y enumerar la FST por índice y padre. Depende de IO-03.2 e IO-01. | `src/io/xd_gamecube.c`, `src/io/xd_fst.c`, `tests/io/test_gamecube*.c`. Las rutas de código y pruebas están incluidas en la lista del lanzador aislado. | T-FST-01, T-FST-02 y T-REG-01. Padres y finales válidos, nombres en bytes, rangos, solapes y revisiones distinguidas. | Bloquean cotas dudosas o asignación de región/revisión ambigua para extracción. La enumeración no escribe rutas y el DOL no se usa para matching en este subhito. [Implementación](20_gamecube_fst_implementation.md) |
+| IO-03.4 | Reconocer FSYS, descriptores, bloque final, cobertura y estado de compresión. Depende del cierre de IO-03.3 y M1-CI.2. | `src/fsys` y `tests/fsys`. Enumeración de miembros y vistas con metadatos preservados. | T-FSYS-01 a T-FSYS-03. 0 miembros válido, nombres repetidos preservados, conteos separados de positivos y vacíos en el límite. Alineación observada sin uso como rechazo general. | Bloquea confundir metadatos con miembros o una definición ambigua del límite de datos. Quedan fuera descompresión y clasificación semántica. Variantes opacas se pueden conservar por FST. |
 | IO-03.5 | Implementar el dialecto experimental LZSS con validación estricta. Depende de IO-03.4 para el rango y los tamaños. | `src/lzss` y `tests/lzss`. Estado de descodificación, contadores y sumidero provisional independiente de filesystem. | T-LZ-01 y T-LZ-02. Toda la cola inicial de 18 celdas cubierta, solapes, avances circulares, truncamientos, exactitud de consumo/salida y cuotas. | Bloquean discrepancias del contrato estricto o salida aceptada en fallo. La equivalencia con la inicialización nativa permanece abierta. Se excluyen encoder y modos de producción tolerantes. |
 | IO-03.6 | Reconocer tablas en vistas válidas, delimitar mensajes y conservar control y datos opacos. Depende de IO-03.4 y de IO-03.5 para miembros comprimidos. | `src/messages` y `tests/messages`. Resultado estructural, marcadores, IDs, offsets, rangos y diagnósticos. | T-MSG-01, T-MSG-02 y T-REG-01. Los cuatro patrones de falso positivo quedan no identificados, se preservan marcadores desconocidos y el contenido permanece reversible. | Bloquean pérdida de bytes o dependencia de la semántica para delimitar. La anchura de 0x59 y los glifos siguen abiertos. Quedan fuera traducciones, renderer y lectura de glifos. |
 | IO-03.7-A | Integrar CLI, inspección, listado, validación y manifiestos de solo lectura. Depende de IO-03.1–IO-03.6, del esquema normativo aprobado y de la aprobación del proveedor SHA-256. | `src/cli`, `src/manifest`, adaptador de hash de PC, `tests/cli_read`. Entrada posicional, sumidero de descarte, manifiesto y diagnósticos solicitados por stdout/stderr. | T-CLI-01, T-HASH-01 y T-MAN-01. Códigos exhaustivos, identidad y compatibilidad separadas, salida canónica byte a byte y ausencia de escrituras de payloads. | Bloquean falta de contrato normativo, proveedor sin verificar o divergencia de salida. Se excluyen destino de extracción, transacción y operaciones de escritura de recursos. |
@@ -49,9 +49,27 @@ GameCube convencional completa es 1.459.978.240 bytes (`0x57058000`). Con
 bloques de 2 MiB, son 696 bloques completos y un último bloque parcial de
 360.448 bytes, que requieren 697 posiciones lógicas del mapa. Esta referencia
 se aplica al perfil convencional completo. El backend CISO sigue usando el
-tamaño efectivo que proporciona el llamante.
+tamaño efectivo que proporciona el llamante. La implementación de IO-03.3
+exige el último bloque almacenado y metadatos cubiertos, y comprueba la firma
+GameCube y los rangos estructurales. La cola física de 1.736.704 bytes del
+último bloque redondeado queda fuera de la vista.
 [Disco GameCube](01_gamecube_disc.md) · [Contenedor CISO](02_ciso_container.md) ·
 [Comparación regional](03_regional_disc_comparison.md)
+
+**IO-03.7-B e INFO-2.** Conservar los bytes de los nombres originales y la
+identidad y correspondencia de cada entrada. Generar los destinos por índice,
+resolver sus colisiones según las reglas del host y evitar sobrescrituras.
+La FST mantiene los duplicados exactos y deja para esta fase las equivalencias
+por mayúsculas, normalización, puntos finales y demás reglas del destino.
+
+**IO-03.8 e INFO-1.** Con autorización específica del director, validar en
+GXXP01, GXXE01 y GXXJ01 que los rangos positivos de archivos respetan los
+metadatos protegidos y que la última ranura CISO está almacenada en el perfil
+GameCube soportado. Son políticas defensivas aceptadas provisionalmente.
+Investigar cualquier rechazo de una imagen legítima antes de flexibilizarlas.
+Antes de usar entradas comerciales o potencialmente hostiles en el entorno
+aislado, sigue pendiente evaluar una restricción de `AF_VSOCK`.
+[Políticas del lector](20_gamecube_fst_implementation.md#perfil-convencional-e-i-01)
 
 **IO-03.7-A.** Además de aprobar el proveedor, cerrar el esquema normativo privado y público
 antes de empezar el serializador, con vectores y verificación byte a byte.

@@ -45,3 +45,21 @@ else()
 endif()
 
 set_tests_properties(${source_tests} PROPERTIES TIMEOUT 15 SKIP_RETURN_CODE 77)
+
+add_executable(xd_test_gamecube test_gamecube.c gc_fixture.c)
+target_link_libraries(xd_test_gamecube PRIVATE xd_extractor_gamecube xd_extractor_warnings)
+if(WIN32)
+    target_compile_definitions(xd_test_gamecube PRIVATE _WIN32_WINNT=0x0A00)
+else()
+    target_compile_definitions(xd_test_gamecube PRIVATE _GNU_SOURCE _FILE_OFFSET_BITS=64)
+endif()
+
+add_executable(xd_test_gamecube_faults test_gamecube_faults.c gc_fixture.c)
+target_include_directories(xd_test_gamecube_faults PRIVATE ../../src/io)
+target_link_libraries(xd_test_gamecube_faults PRIVATE xd_extractor_gamecube xd_extractor_warnings)
+
+add_test(NAME gamecube.native COMMAND xd_test_gamecube cases)
+add_test(NAME gamecube.differential COMMAND xd_test_gamecube generated)
+add_test(NAME gamecube.faults COMMAND xd_test_gamecube_faults)
+set_tests_properties(gamecube.native gamecube.differential PROPERTIES TIMEOUT 90 SKIP_RETURN_CODE 77)
+set_tests_properties(gamecube.faults PROPERTIES TIMEOUT 20)

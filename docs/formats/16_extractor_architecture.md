@@ -175,6 +175,20 @@ la traducción y sus cotas. Los valores declarados permanecen sin verificar y
 ningún byte del sufijo se entrega en la vista lógica.
 [API de disco](../../tools/extractor/include/xd_disc.h)
 
+## Interfaz de IO-03.3
+
+`xd_gc_read_header` reconoce una cabecera presente en una vista prestada. Para
+la validación completa, `xd_gc_open` adquiere su propia vista lógica y solo
+entrega un objeto después de verificar cabecera, geometría, metadatos de
+arranque y FST. El perfil nominal satisface I-01 y aporta la longitud a CISO
+antes de interpretar la cabecera. La cobertura se obtiene de IO-03.2, y los
+campos binarios se leen con IO-01. `xd_gc_entry` enumera por índice FST incluso
+cuando hay nombres compartidos o rangos de archivo solapados. Las operaciones
+comprueban el estado de la fuente y devuelven sus fallos sin aumentar sus
+garantías. [Contrato detallado](20_gamecube_fst_implementation.md) ·
+[API GameCube](../../tools/extractor/include/xd_gamecube.h) ·
+[Tipos FST](../../tools/extractor/include/xd_fst.h)
+
 ## GameCube, FST y alcance regional
 
 **DISC-01 — Identidad y cotas.** Interpretar cabecera de arranque, número de disco y revisión con

@@ -193,3 +193,17 @@ La matriz Linux ejecuta ambos conjuntos mediante el lanzador anterior. Los
 archivos generados son sintéticos y se crean en el directorio de compilación
 temporal. La prueba dispersa se informa como omitida si el sistema de archivos
 no ofrece el soporte necesario. [Contrato de la vista lógica](formats/16_extractor_architecture.md#interfaz-de-io-032)
+
+## 9. Cabecera GameCube y FST (IO-03.3)
+
+La biblioteca `xd_extractor_gamecube` se compila junto al lector de PC. CTest
+añade `gamecube.native`, `gamecube.differential` y `gamecube.faults` y conserva
+las pruebas de IO-03.1 e IO-03.2. En Linux se usa el lanzador aislado descrito
+en la sección 7. Las pruebas nativas usan archivos sintéticos temporales. Las
+pruebas que necesitan una ISO dispersa se registran como omitidas si el host
+carece de ese soporte. El doble de fuente del caso de fallos no requiere
+archivos.
+
+La CI pública sigue cubriendo solo el aislamiento del núcleo, sus pruebas
+históricas, la compilación 3DS y el DCO en pull requests. M1-CI.2 queda pendiente.
+[Contrato y pruebas de GameCube/FST](formats/20_gamecube_fst_implementation.md)

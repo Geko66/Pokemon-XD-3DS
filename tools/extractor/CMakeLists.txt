@@ -78,6 +78,10 @@ add_library(xd_extractor_disc STATIC src/io/xd_disc.c src/io/xd_disc_ciso.c src/
 target_include_directories(xd_extractor_disc PUBLIC include PRIVATE src/io)
 target_link_libraries(xd_extractor_disc PUBLIC xd_extractor_source PRIVATE xd_extractor_warnings)
 
+add_library(xd_extractor_gamecube STATIC src/io/xd_gamecube.c src/io/xd_fst.c)
+target_include_directories(xd_extractor_gamecube PUBLIC include)
+target_link_libraries(xd_extractor_gamecube PUBLIC xd_extractor_disc PRIVATE xd_extractor_warnings)
+
 if(BUILD_TESTING)
     add_subdirectory(tests/io)
 endif()

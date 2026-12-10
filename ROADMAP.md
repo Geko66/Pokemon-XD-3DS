@@ -163,8 +163,9 @@ en consola sigue pendiente donde corresponda.
   documentado como limitación residual de `AF_VSOCK`. La lease Linux sigue
   siendo candidata. La garantía hasta la publicación queda pendiente de
   IO-03.7-B. [Lanzador de pruebas](docs/BUILDING.md#7-lector-posicionado-de-pc-io-031)
-- 🟡 **IO-03.2 — Disco lógico ISO/CISO.** Completado técnicamente y aprobado por
-  el director, pendiente de verificación final. Auditoría independiente **PASS**
+- ✅ **IO-03.2 — Disco lógico ISO/CISO.** Cerrado formalmente tras verificación
+  final independiente **PASS**. Commit `99c84dc54a94cdc5c07afc77fecd742109d65bab`.
+  La auditoría de implementación dio **PASS**
   con cero hallazgos CRITICAL, HIGH, MEDIUM o LOW y ocho informativos. La
   validación fue exclusivamente sintética. Incluye lectura directa, mapa de
   bloques, ceros virtuales y metadatos NKit declarados. Conserva el diagnóstico
@@ -172,15 +173,30 @@ en consola sigue pendiente donde corresponda.
   `AF_VSOCK` documentada en la guía de compilación. Queda pendiente evaluar
   una restricción de `AF_VSOCK` antes de probar entradas comerciales o
   potencialmente hostiles.
-  El informativo I-01 traslada a IO-03.3 la justificación del tamaño lógico que
-  la capa GameCube entrega a CISO, con evidencias independientes de lo declarado
-  por NKit. La referencia nominal de una imagen GameCube convencional completa
-  es 1.459.978.240 bytes (`0x57058000`). Con bloques de 2 MiB se requieren 697
-  bloques lógicos, de los que 696 son completos y el último cubre 360.448 bytes.
-  Estas cifras corresponden a ese perfil de GameCube. La publicación conjunta
-  de IO-03.1 e IO-03.2 requiere autorización expresa del propietario.
-  IO-03.3 a IO-03.8 e IO-04 siguen pendientes.
   [Contrato de disco lógico](docs/formats/16_extractor_architecture.md#interfaz-de-io-032)
+- ✅ **Publicación conjunta de IO-03.1 e IO-03.2.** Completada y verificada
+  independientemente. La punta publicada es `99c84dc54a94cdc5c07afc77fecd742109d65bab`.
+  Aislamiento, pruebas históricas de PC y compilación Nintendo 3DS **PASS**.
+  DCO público **SKIPPED** por evento `push`, con comprobación local conforme.
+  Las matrices CMake/CTest del extractor siguen fuera de la CI pública.
+  [Ejecución 48413453877](https://github.com/Geko66/Pokemon-XD-3DS/actions/runs/48413453877)
+- 🟡 **IO-03.3 — Identificación GameCube, cabecera y FST.** Completado
+  técnicamente y aprobado por el director, pendiente de verificación final.
+  Auditoría independiente **PASS**, con cero hallazgos CRITICAL, HIGH, MEDIUM
+  o LOW y siete informativos. La validación fue exclusivamente sintética.
+  I-01 aplica el tamaño nominal de 1.459.978.240 bytes (`0x57058000`) al
+  perfil convencional GameCube, con comprobaciones independientes de NKit.
+  INFO-1 traslada a IO-03.8 la validación comercial de las políticas de
+  metadatos protegidos y última ranura CISO, sujeta a autorización específica.
+  INFO-2 traslada a IO-03.7-B la resolución de colisiones de nombres al
+  planificar destinos por índice. Sigue pendiente evaluar una restricción de
+  `AF_VSOCK` antes de usar entradas comerciales o potencialmente hostiles.
+  La lease de Linux sigue siendo candidata.
+  [Implementación](docs/formats/20_gamecube_fst_implementation.md)
+- ⬜ **M1-CI.2 — Integración continua del extractor PC.** Pendiente después del
+  cierre de IO-03.3 y antes de IO-03.4. Incorporará pruebas Windows/Linux y
+  sanitizadores compatibles, conservando los trabajos existentes.
+- ⬜ **IO-03.4 a IO-03.8 e IO-04.** Pendientes. IO-03.4 depende del cierre de M1-CI.2.
 - ⬜ `tools/` (Python, PC): identificar y verificar la imagen local por región, revisión y hash. Compatibilidad
   futura del extractor con `GXXP01`, `GXXE01` y `GXXJ01`. El port comienza por `GXXP01`. `GXXE01` es la
   referencia prioritaria del decomp con revisión compatible, y `GXXJ01` aporta contraste regional. Extraer
