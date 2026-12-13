@@ -56,27 +56,45 @@ GameCube y los rangos estructurales. La cola física de 1.736.704 bytes del
 [Disco GameCube](01_gamecube_disc.md) · [Contenedor CISO](02_ciso_container.md) ·
 [Comparación regional](03_regional_disc_comparison.md)
 
-**IO-03.4, auditoría funcional.** La auditoría independiente obtuvo PASS. El commit definitivo
-y la publicación siguen pendientes. El director resolvió así sus tres hallazgos LOW:
+**IO-03.4 — Cerrado por decisión del director técnico, tras auditoría funcional, verificación cruzada, publicación y auditoría independiente de CI satisfactorias.**
+El commit definitivo del lector FSYS es `244848dc6b81a77ee25eac87804ee885f2021dcb`,
+publicado en `main`. La auditoría obtuvo cero discrepancias con su oráculo independiente
+en 11.019 contenedores sintéticos y verificó 946 escenarios de fallo. Pasaron cinco
+configuraciones locales de Windows y 16 ejecuciones en Linux aislado. Los sanitizadores
+no detectaron errores.
+
+La CI pública del extractor aprobó diez configuraciones y contabilizó 176 pruebas
+CTest. Hubo 170 superadas, cero fallidas y seis omisiones justificadas de
+`source.linux_foreign`. Las 60 ejecuciones de pruebas FSYS pasaron. La CI histórica
+superó las 273 comprobaciones del núcleo y compiló para Nintendo 3DS. La validación
+física sigue pendiente. El DCO histórico comprobó 22 commits, con 21 conformes,
+una excepción autorizada y cero incumplimientos. El job DCO remoto quedó **SKIPPED**
+por evento `push`.
+[Extractor 49096478755](https://github.com/Geko66/Pokemon-XD-3DS/actions/runs/49096478755) ·
+[CI histórica 49096478612](https://github.com/Geko66/Pokemon-XD-3DS/actions/runs/49096478612)
 
 | Hallazgo | Decisión y seguimiento |
 |---|---|
-| LOW-01, rechazo completo | Aceptado. Se aplica [FSYS-04](16_extractor_architecture.md#contenedores-fsys), sin recuperación parcial. |
-| LOW-02, diagnóstico poco preciso | Deuda técnica hasta IO-03.7-A. Antes de la CLI se definirán causa, miembro y offset cuando sean aplicables. |
-| LOW-03, huecos de las pruebas | Deuda técnica no bloqueante. Las [pruebas de regresión pendientes](21_fsys_reader_implementation.md#auditoría-y-deuda-técnica) requieren una orden posterior. |
+| LOW-01, rechazo completo | Resuelto documentalmente con la política estricta [FSYS-04](16_extractor_architecture.md#contenedores-fsys). |
+| LOW-02, diagnóstico poco preciso | Antes de implementar IO-03.7-A se definirán diagnósticos detallados de causa, miembro y offset cuando sean aplicables. |
+| LOW-03, cobertura de regresión | Antes de IO-03.7-A se incorporará una [regresión específica de la comprobación final de la fuente](21_fsys_reader_implementation.md#auditoría-y-deuda-técnica). Se mantienen las pruebas con sanitizadores. ASan con LeakSanitizer detectó la fuga sembrada. La mutación del límite de nombres carece de efecto observable. |
 
-Los siete hallazgos informativos de esa auditoría se asignan de este modo. Su numeración es
-propia de IO-03.4 y no corresponde a los INFO-1 e INFO-2 de IO-03.3 citados más abajo:
+El director ratificó las fases y condiciones de los siete hallazgos informativos
+de IO-03.4. Las entradas de IO-03.3 citadas más abajo conservan su numeración propia.
 
-| Hallazgo | Fase |
+| Hallazgo | Fase o condición |
 |---|---|
-| INFO-1, coste lineal por miembro de las revalidaciones heredadas | IO-03.7-A, al recorrer discos completos |
-| INFO-2, la vista no detecta que el llamante cierre el disco y reabra otro | IO-03.5 y siguientes, como obligación de cada consumidor |
-| INFO-3, rechazo de metadatos en huecos virtuales de CISO | IO-03.8, con imágenes autorizadas |
-| INFO-4, bloque final con relleno no nulo sin acceso a metadatos | IO-03.8, con imágenes autorizadas |
-| INFO-5, fallo y corrección durante el desarrollo inicial | Cerrado, solo registro histórico |
-| INFO-6, errores de las herramientas de la auditoría | Cerrado, solo registro histórico |
-| INFO-7, `AF_VSOCK` pendiente y lease candidata | Antes de usar entradas comerciales o potencialmente hostiles |
+| INFO-1, coste lineal por miembro de las revalidaciones heredadas | Medir el rendimiento en IO-03.7-A antes de optimizar. Preservar las garantías de revalidación. |
+| INFO-2, vida útil de la vista | Desde IO-03.5, cada consumidor debe respetar el contrato de vida útil y mantener el disco asociado a la misma fuente. |
+| INFO-3, rechazo de metadatos en huecos virtuales de CISO | Validar en IO-03.8 con imágenes autorizadas. Se conserva la política defensiva hasta entonces. |
+| INFO-4, bloque final con relleno no nulo sin acceso a metadatos | Validar en IO-03.8 con imágenes autorizadas. Se conserva la política defensiva hasta entonces. |
+| INFO-5, fallo y corrección durante el desarrollo inicial | Cerrado, con evidencias conservadas. |
+| INFO-6, errores de las herramientas de la auditoría | Cerrado, con evidencias conservadas. |
+| INFO-7, aislamiento y estabilidad | Evaluar y resolver por separado `AF_VSOCK` y la estabilidad de la fuente antes de procesar entradas comerciales o potencialmente hostiles. La lease conserva carácter de candidata. La inmutabilidad exige garantías adicionales. |
+
+La aceptación de los 7.654 contenedores conocidos es una predicción calculada
+sobre metadatos históricos. Su validación real corresponde a IO-03.8 con
+autorización específica.
 
 **IO-03.7-B e INFO-2.** Conservar los bytes de los nombres originales y la
 identidad y correspondencia de cada entrada. Generar los destinos por índice,
@@ -96,8 +114,8 @@ también en las tres ediciones las políticas estrictas del lector FSYS.
 [Políticas FSYS](16_extractor_architecture.md#contenedores-fsys)
 
 **IO-03.7-A.** Además de aprobar el proveedor, cerrar el esquema normativo privado y público
-antes de empezar el serializador, con vectores y verificación byte a byte. Resolver antes de la
-CLI los diagnósticos FSYS de LOW-02.
+antes de empezar el serializador, con vectores y verificación byte a byte. Antes de implementar
+el subhito, resolver los diagnósticos FSYS de LOW-02 e incorporar la regresión de LOW-03.
 [Condición del esquema](18_extractor_cli_and_manifest.md#borrador-de-esquema-privado-v1-man-01)
 
 **HASH-01 — Proveedor de SHA-256.** Evaluación documental de dos bibliotecas mantenidas para

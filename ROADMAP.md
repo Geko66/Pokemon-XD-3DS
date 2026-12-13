@@ -230,14 +230,29 @@ en consola sigue pendiente donde corresponda.
   [Extractor 48629319977](https://github.com/Geko66/Pokemon-XD-3DS/actions/runs/48629319977) ·
   [CI histórica 48629320004](https://github.com/Geko66/Pokemon-XD-3DS/actions/runs/48629320004)
   [Validación de CI del extractor](docs/BUILDING.md#10-ci-del-extractor-pc-m1-ci2)
-- 🟡 **IO-03.4 — Lector FSYS del extractor PC.** Auditoría funcional **PASS**,
-  pendiente de commit definitivo y publicación. Enumera miembros en orden de
-  tabla, conserva los nombres en bytes y valida los rangos y la cabecera LZSS
-  con pruebas sintéticas. Un defecto estructural rechaza el contenedor
-  completo. LOW-02 y LOW-03 quedan como deuda técnica no bloqueante. La
-  validación con las tres ediciones corresponde a IO-03.8. La evaluación de
-  AF_VSOCK sigue pendiente.
-  [Implementación](docs/formats/21_fsys_reader_implementation.md)
+- ✅ **IO-03.4 — Cerrado por decisión del director técnico, tras auditoría funcional, verificación cruzada, publicación y auditoría independiente de CI satisfactorias.**
+  El lector FSYS se publicó en `main` con el commit
+  `244848dc6b81a77ee25eac87804ee885f2021dcb`. La auditoría comparó 11.019
+  contenedores sintéticos con un oráculo independiente, con cero
+  discrepancias, y verificó 946 escenarios de fallo. Pasaron cinco
+  configuraciones locales de Windows y 16 ejecuciones en Linux aislado.
+  La CI pública del extractor aprobó diez configuraciones. De 176 pruebas
+  CTest contabilizadas, 170 pasaron, cero fallaron y seis se omitieron
+  justificadamente (`source.linux_foreign`). Pasaron las 60 ejecuciones
+  de pruebas FSYS. Los sanitizadores no detectaron errores.
+  La CI histórica superó las 273 comprobaciones del núcleo y compiló para
+  Nintendo 3DS. La validación física sigue pendiente. El DCO histórico
+  obtuvo 22/21/1/0 y el job DCO de GitHub quedó **SKIPPED** por evento `push`.
+  LOW-02 y la regresión de LOW-03 se resolverán antes de IO-03.7-A.
+  El director ratificó el seguimiento de los siete INFO. La aceptación
+  de los 7.654 contenedores conocidos es una predicción pendiente de
+  validación real en IO-03.8. Las condiciones de AF_VSOCK y de estabilidad
+  de la fuente deben resolverse antes de procesar entradas comerciales
+  o potencialmente hostiles.
+  [Implementación](docs/formats/21_fsys_reader_implementation.md) ·
+  [Decisiones y fases](docs/formats/19_extractor_implementation_plan.md#condiciones-de-entrada-y-sha-256) ·
+  [Extractor 49096478755](https://github.com/Geko66/Pokemon-XD-3DS/actions/runs/49096478755) ·
+  [CI histórica 49096478612](https://github.com/Geko66/Pokemon-XD-3DS/actions/runs/49096478612)
 - ⬜ **IO-03.5 a IO-03.8 e IO-04.** Pendientes. La validación comercial
   requiere autorización específica.
 - ⬜ `tools/` (Python, PC): identificar y verificar la imagen local por región, revisión y hash. Compatibilidad
