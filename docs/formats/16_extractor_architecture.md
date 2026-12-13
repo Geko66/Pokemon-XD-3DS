@@ -260,7 +260,8 @@ Un miembro de cero bytes puede apuntar al límite, sin leer allí una cabecera. 
 positiva que lo cruce o empiece dentro del bloque final se marca como invasión. Separar
 `positive_ends_at_footer` de `empty_at_footer`. Las estadísticas de finales exactos de
 miembros positivos excluyen los vacíos. Los 721 finales exactos de IO-02.3-R1 correspondían
-a miembros positivos. Documentar solapes entre miembros y alias sin asumir que todos son errores.
+a miembros positivos. Los rangos positivos idénticos son alias admitidos y se marcan en cada
+miembro. Cualquier otro solape positivo es un defecto estructural para el lector (FSYS-04).
 Separar relleno confirmado, huecos, bytes desconocidos e intersecciones con metadatos. Las pruebas
 de ambos casos límite están en [T-FSYS-02](17_extractor_validation_and_security.md#casos-sintéticos).
 
@@ -269,8 +270,8 @@ de ambos casos límite están en [T-FSYS-02](17_extractor_validation_and_securit
 banderas `+0x0c`, almacenado `+0x14`, nombre alternativo `+0x1c`, índice de tipo `+0x20` y
 nombre corto `+0x24`. Guardar campos opacos e identificar las franjas desconocidas por rango
 en el original intacto. Los nombres se guardan como bytes. Conservar puntero ausente, cadena
-vacía, referencia inválida y duplicidad como estados distintos. Nunca usar un offset FSYS
-como offset físico CISO.
+vacía y duplicidad como estados distintos. Una referencia de nombre inválida es un defecto
+estructural (FSYS-04). Nunca usar un offset FSYS como offset físico CISO.
 
 Clasificar con tres evidencias separadas: bit `0x80000000`, firma en rango y coherencia de tamaños.
 Con indicador activo, exigir cabecera LZSS completa y tamaños concordantes antes de despachar.
@@ -278,9 +279,22 @@ Un miembro sin indicador y con tamaños coherentes para datos planos se conserva
 prefijo que parezca una firma en un miembro plano se registra como indicio para inspección, sin
 activar un descodificador. Con indicador y formato de compresión desconocido, preservar el flujo
 en representación almacenada y marcar `UNSUPPORTED_COMPRESSION` al pedir la salida. Un
-encuadre LZSS reconocible pero incongruente se marca como inválido. La clasificación de formato
-separa la estructura verificada, el indicio por tipo/nombre y lo desconocido.
+encuadre LZSS reconocible pero incongruente y un miembro sin indicador con tamaños distintos son
+defectos estructurales (FSYS-04). La clasificación de formato separa la estructura verificada, el
+indicio por tipo/nombre y lo desconocido.
 [Cabeceras de miembro](07_fsys_compression_research.md) · [Clasificación y confianza](05_resource_classification.md)
+
+**FSYS-04 — Rechazo completo.** Un defecto estructural en cualquier miembro rechaza el contenedor
+entero, sin recuperación parcial. El director aprobó esta política tras la auditoría funcional de
+IO-03.4 para dar prioridad a la integridad de los recursos. Son defectos las referencias y rangos
+inválidos, los descriptores solapados, los solapes parciales de datos y las declaraciones de
+compresión incoherentes. Los nombres o identificadores duplicados, los tipos desconocidos, los
+alias exactos, los miembros vacíos válidos y la compresión desconocida no son motivo de rechazo.
+La variante de bloque final de FSYS-01 también impide la apertura, con un diagnóstico propio. El
+contenedor rechazado se conserva íntegro a través de su entrada FST. Es una política del
+extractor y no describe una propiedad universal del formato. El lector FST mantiene su criterio
+propio y conserva, con una marca, los solapes parciales entre archivos.
+[Implementación](21_fsys_reader_implementation.md)
 
 ## LZSS y tablas de mensajes
 

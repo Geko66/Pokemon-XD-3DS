@@ -281,7 +281,8 @@ independiente. Para LOW-1, exige una sola línea con tres componentes numéricos
 `.git.kitware.jobserver-pipe-1`, `.git.kitware.jobserver-1`,
 `.git.kitware.jobserver-1.msvcdepfile-1` y
 `.git.kitware.dyndep-1.jobserver-1`. La versión del ejecutable incluido
-en Visual Studio Enterprise del runner queda por observar. CMake configura
+en Visual Studio Enterprise del runner se comprobó en la segunda ejecución.
+CMake configura
 y compila con el Ninja seleccionado para comprobar la compatibilidad efectiva.
 El caso `1.12.1.git.kitware.jobserver-1` pasa de rechazo esperado en R1 a
 aceptación en R1.1.
@@ -300,6 +301,52 @@ un ejecutable ausente o un fallo al compilar el recurso detienen el paso.
 [Entorno x64 de Visual Studio](https://learn.microsoft.com/en-us/cpp/build/building-on-the-command-line?view=msvc-170) ·
 [Compilador de recursos](https://learn.microsoft.com/en-us/windows/win32/menurc/using-rc-the-rc-command-line-)
 
-La consolidación queda pendiente de verificación final. La segunda ejecución
-remota está pendiente y la publicación carece de autorización. IO-03.4 y la
-validación comercial siguen pendientes.
+La publicación correctiva y la segunda ejecución remota obtuvieron **PASS**.
+El director técnico aprobó y cerró M1-CI.2. Pasaron 10/10 configuraciones y
+110 ejecuciones de pruebas del extractor. Los seis trabajos Linux omitieron
+`source.linux_foreign` porque el runner carecía de un fixture de otro
+propietario. La CI histórica superó 273 comprobaciones y compiló 3DS. Su
+DCO quedó **SKIPPED** por el evento `push`. El DCO local obtuvo **PASS** con
+21 commits comprobados, 20 conformes, una excepción histórica y cero
+incumplimientos.
+[Extractor 48629319977](https://github.com/Geko66/Pokemon-XD-3DS/actions/runs/48629319977) ·
+[CI histórica 48629320004](https://github.com/Geko66/Pokemon-XD-3DS/actions/runs/48629320004)
+
+H-1 quedó resuelto en remoto. LOW-1 y LOW-2 se resolvieron localmente y se
+validaron preventivamente en remoto. Los trabajos clang-cl usaron Ninja
+1.12.1 y el SDK 10.0.26100.0. Los privilegios efectivos de Windows y la
+versión exacta de `pwsh` quedaron sin observar.
+
+## 11. Lector FSYS (IO-03.4)
+
+La biblioteca `xd_extractor_fsys` y sus pruebas sintéticas se descubren con
+el CMake/CTest del extractor. En un entorno x64 de Visual Studio estable se
+puede ejecutar el siguiente ejemplo con MSVC. Repite con `Release` para
+verificar la compilación optimizada. Las variantes clang-cl usan la
+configuración Ninja y el entorno x64 descritos arriba. El runtime UBSan de
+clang-cl se selecciona con `-DXD_EXTRACTOR_SANITIZER=undefined`.
+
+```powershell
+cmake -S tools/extractor -B build/extractor-msvc -G "Visual Studio 17 2022" -A x64 -T v143
+cmake --build build/extractor-msvc --config Debug
+ctest --test-dir build/extractor-msvc -C Debug --output-on-failure --verbose
+```
+
+En Linux, usa el lanzador aislado existente con `xd3ds-test`. Sus entradas
+incluyen los archivos FSYS y el conjunto ejecuta también las pruebas
+históricas del extractor.
+
+```bash
+bash tools/extractor/tests/io/run_linux_isolated.sh /ruta/absoluta/al/repositorio
+```
+
+CMake admite `-DXD_EXTRACTOR_SANITIZER=address,undefined` en Linux para
+verificación combinada en Debug y Release. Durante el hito, esas cuatro
+combinaciones se ejecutan con el mismo lanzador sobre una copia temporal que
+selecciona ambas instrumentaciones en los pasos ordinarios Debug y Release.
+Para repetir solo los seis grupos FSYS de una compilación existente, añade
+`-R '^fsys\.'` a CTest.
+
+Las pruebas usan datos inventados. La evaluación de AF_VSOCK sigue
+pendiente y la validación comercial requiere autorización específica.
+[Lector FSYS y matriz de pruebas](formats/21_fsys_reader_implementation.md)

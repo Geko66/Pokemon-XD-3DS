@@ -201,7 +201,8 @@ en consola sigue pendiente donde corresponda.
   la ubicación en `src/io`. INFO-7 mantiene pendiente evaluar una restricción
   de `AF_VSOCK` antes de usar entradas comerciales o potencialmente hostiles.
   [Implementación](docs/formats/20_gamecube_fst_implementation.md)
-- 🟡 **M1-CI.2 — Integración continua del extractor PC.** Auditoría local
+- ✅ **M1-CI.2 — Integración continua del extractor PC.** Aprobado y cerrado.
+  Auditoría local
   independiente y verificación final local **PASS**.
   Validación YAML local y 10/10 configuraciones CMake/CTest reproducidas.
   Pasaron 44 pruebas en Windows y 66 en Linux. Las seis omisiones Linux de
@@ -217,11 +218,27 @@ en consola sigue pendiente donde corresponda.
   de R1 obtuvo **PASS**. M1-CI.2-R1.1 resolvió localmente LOW-1 al admitir
   formatos de versión documentados y LOW-2 al seleccionar el `rc.exe` x64
   del SDK de `vcvars64`. La auditoría independiente de R1.1 obtuvo **PASS**.
-  La consolidación queda pendiente de verificación final. La segunda
-  ejecución remota sigue pendiente y la publicación carece de autorización.
+  La publicación correctiva y la segunda validación remota obtuvieron
+  **PASS**. La matriz del extractor completó 10/10 configuraciones y 110
+  ejecuciones satisfactorias, con seis omisiones justificadas de
+  `source.linux_foreign`. La CI histórica superó las 273 comprobaciones y
+  compiló para 3DS. El DCO en GitHub quedó **SKIPPED** por evento `push` y el
+  DCO local obtuvo **PASS**. H-1 se resolvió en remoto. LOW-1 y LOW-2 se
+  resolvieron localmente y se validaron preventivamente en remoto con Ninja
+  1.12.1 y SDK 10.0.26100.0. El token efectivo de Windows y la versión exacta
+  de PowerShell quedaron sin observar.
+  [Extractor 48629319977](https://github.com/Geko66/Pokemon-XD-3DS/actions/runs/48629319977) ·
+  [CI histórica 48629320004](https://github.com/Geko66/Pokemon-XD-3DS/actions/runs/48629320004)
   [Validación de CI del extractor](docs/BUILDING.md#10-ci-del-extractor-pc-m1-ci2)
-- ⬜ **IO-03.4 a IO-03.8 e IO-04.** Pendientes. IO-03.4 espera la validación
-  remota y el cierre de M1-CI.2. La validación comercial sigue pendiente y
+- 🟡 **IO-03.4 — Lector FSYS del extractor PC.** Auditoría funcional **PASS**,
+  pendiente de commit definitivo y publicación. Enumera miembros en orden de
+  tabla, conserva los nombres en bytes y valida los rangos y la cabecera LZSS
+  con pruebas sintéticas. Un defecto estructural rechaza el contenedor
+  completo. LOW-02 y LOW-03 quedan como deuda técnica no bloqueante. La
+  validación con las tres ediciones corresponde a IO-03.8. La evaluación de
+  AF_VSOCK sigue pendiente.
+  [Implementación](docs/formats/21_fsys_reader_implementation.md)
+- ⬜ **IO-03.5 a IO-03.8 e IO-04.** Pendientes. La validación comercial
   requiere autorización específica.
 - ⬜ `tools/` (Python, PC): identificar y verificar la imagen local por región, revisión y hash. Compatibilidad
   futura del extractor con `GXXP01`, `GXXE01` y `GXXJ01`. El port comienza por `GXXP01`. `GXXE01` es la

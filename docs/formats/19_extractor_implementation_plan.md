@@ -18,7 +18,7 @@ propias. Los módulos de lectura se prueban con vistas inventadas antes de integ
 | IO-03.1 | Preparar PC, compilación C11/CMake, presupuesto, fuente posicionada y adaptador IO-01. Depende de IO-01, autorización específica y comprobación previa del entorno de ambos hosts. | `tools/extractor/CMakeLists.txt`, `src/io`, `src/session`, `tests/io`. Contratos de apertura, estabilidad, tamaño y lectura exacta, más dobles de pruebas. | T-ARC-01, T-READ-01 y T-READ-02. Offset de 64 bits, destino intacto en fallo, concurrencia de fuente con los estados definidos y compilación Windows/Linux. | Bloquean incompatibilidades de IO-01, la cadena de herramientas incompleta o una garantía de lectura insuficiente para el alcance prometido. Quedan fuera formatos, escritura y cambios al núcleo de consola. |
 | IO-03.2 | Entregar vistas lógicas ISO y CISO, con cobertura y metadatos NKit. Depende de IO-03.1. | `tools/extractor/src/io/xd_disc*.c` y `tools/extractor/tests/io/test_disc*.c`. Vista lógica, traducción física y reporte de sufijo. Las rutas permiten usar el lanzador aislado aprobado sin cambios. | T-READ-02, T-CISO-01 y T-NKIT-01. Cruces de bloque, omitidos, truncamientos, capacidad distinta del disco efectivo y sufijo opaco sin interferencias. | El llamante aporta el tamaño efectivo de CISO. Quedan fuera restauración NKit, Wii y otras variantes CISO. |
 | IO-03.3 | Identificar GameCube y enumerar la FST por índice y padre. Depende de IO-03.2 e IO-01. | `src/io/xd_gamecube.c`, `src/io/xd_fst.c`, `tests/io/test_gamecube*.c`. Las rutas de código y pruebas están incluidas en la lista del lanzador aislado. | T-FST-01, T-FST-02 y T-REG-01. Padres y finales válidos, nombres en bytes, rangos, solapes y revisiones distinguidas. | Bloquean cotas dudosas o asignación de región/revisión ambigua para extracción. La enumeración no escribe rutas y el DOL no se usa para matching en este subhito. [Implementación](20_gamecube_fst_implementation.md) |
-| IO-03.4 | Reconocer FSYS, descriptores, bloque final, cobertura y estado de compresión. Depende del cierre de IO-03.3 y M1-CI.2. | `src/fsys` y `tests/fsys`. Enumeración de miembros y vistas con metadatos preservados. | T-FSYS-01 a T-FSYS-03. 0 miembros válido, nombres repetidos preservados, conteos separados de positivos y vacíos en el límite. Alineación observada sin uso como rechazo general. | Bloquea confundir metadatos con miembros o una definición ambigua del límite de datos. Quedan fuera descompresión y clasificación semántica. Variantes opacas se pueden conservar por FST. |
+| IO-03.4 | Reconocer FSYS, descriptores, bloque final, cobertura y estado de compresión. Depende del cierre de IO-03.3 y M1-CI.2. | `include/xd_fsys.h`, `src/io/xd_fsys.c` y `tests/io`. Rutas incluidas en el lanzador aislado. Enumeración de miembros y vistas con metadatos preservados. | T-FSYS-01 a T-FSYS-03. 0 miembros válido, nombres repetidos preservados, conteos separados de positivos y vacíos en el límite. Alineación observada sin uso como rechazo general. | Bloquea confundir metadatos con miembros o una definición ambigua del límite de datos. Quedan fuera descompresión y clasificación semántica. Variantes opacas y contenedores rechazados se pueden conservar por FST. [Implementación](21_fsys_reader_implementation.md) |
 | IO-03.5 | Implementar el dialecto experimental LZSS con validación estricta. Depende de IO-03.4 para el rango y los tamaños. | `src/lzss` y `tests/lzss`. Estado de descodificación, contadores y sumidero provisional independiente de filesystem. | T-LZ-01 y T-LZ-02. Toda la cola inicial de 18 celdas cubierta, solapes, avances circulares, truncamientos, exactitud de consumo/salida y cuotas. | Bloquean discrepancias del contrato estricto o salida aceptada en fallo. La equivalencia con la inicialización nativa permanece abierta. Se excluyen encoder y modos de producción tolerantes. |
 | IO-03.6 | Reconocer tablas en vistas válidas, delimitar mensajes y conservar control y datos opacos. Depende de IO-03.4 y de IO-03.5 para miembros comprimidos. | `src/messages` y `tests/messages`. Resultado estructural, marcadores, IDs, offsets, rangos y diagnósticos. | T-MSG-01, T-MSG-02 y T-REG-01. Los cuatro patrones de falso positivo quedan no identificados, se preservan marcadores desconocidos y el contenido permanece reversible. | Bloquean pérdida de bytes o dependencia de la semántica para delimitar. La anchura de 0x59 y los glifos siguen abiertos. Quedan fuera traducciones, renderer y lectura de glifos. |
 | IO-03.7-A | Integrar CLI, inspección, listado, validación y manifiestos de solo lectura. Depende de IO-03.1–IO-03.6, del esquema normativo aprobado y de la aprobación del proveedor SHA-256. | `src/cli`, `src/manifest`, adaptador de hash de PC, `tests/cli_read`. Entrada posicional, sumidero de descarte, manifiesto y diagnósticos solicitados por stdout/stderr. | T-CLI-01, T-HASH-01 y T-MAN-01. Códigos exhaustivos, identidad y compatibilidad separadas, salida canónica byte a byte y ausencia de escrituras de payloads. | Bloquean falta de contrato normativo, proveedor sin verificar o divergencia de salida. Se excluyen destino de extracción, transacción y operaciones de escritura de recursos. |
@@ -56,6 +56,28 @@ GameCube y los rangos estructurales. La cola física de 1.736.704 bytes del
 [Disco GameCube](01_gamecube_disc.md) · [Contenedor CISO](02_ciso_container.md) ·
 [Comparación regional](03_regional_disc_comparison.md)
 
+**IO-03.4, auditoría funcional.** La auditoría independiente obtuvo PASS. El commit definitivo
+y la publicación siguen pendientes. El director resolvió así sus tres hallazgos LOW:
+
+| Hallazgo | Decisión y seguimiento |
+|---|---|
+| LOW-01, rechazo completo | Aceptado. Se aplica [FSYS-04](16_extractor_architecture.md#contenedores-fsys), sin recuperación parcial. |
+| LOW-02, diagnóstico poco preciso | Deuda técnica hasta IO-03.7-A. Antes de la CLI se definirán causa, miembro y offset cuando sean aplicables. |
+| LOW-03, huecos de las pruebas | Deuda técnica no bloqueante. Las [pruebas de regresión pendientes](21_fsys_reader_implementation.md#auditoría-y-deuda-técnica) requieren una orden posterior. |
+
+Los siete hallazgos informativos de esa auditoría se asignan de este modo. Su numeración es
+propia de IO-03.4 y no corresponde a los INFO-1 e INFO-2 de IO-03.3 citados más abajo:
+
+| Hallazgo | Fase |
+|---|---|
+| INFO-1, coste lineal por miembro de las revalidaciones heredadas | IO-03.7-A, al recorrer discos completos |
+| INFO-2, la vista no detecta que el llamante cierre el disco y reabra otro | IO-03.5 y siguientes, como obligación de cada consumidor |
+| INFO-3, rechazo de metadatos en huecos virtuales de CISO | IO-03.8, con imágenes autorizadas |
+| INFO-4, bloque final con relleno no nulo sin acceso a metadatos | IO-03.8, con imágenes autorizadas |
+| INFO-5, fallo y corrección durante el desarrollo inicial | Cerrado, solo registro histórico |
+| INFO-6, errores de las herramientas de la auditoría | Cerrado, solo registro histórico |
+| INFO-7, `AF_VSOCK` pendiente y lease candidata | Antes de usar entradas comerciales o potencialmente hostiles |
+
 **IO-03.7-B e INFO-2.** Conservar los bytes de los nombres originales y la
 identidad y correspondencia de cada entrada. Generar los destinos por índice,
 resolver sus colisiones según las reglas del host y evitar sobrescrituras.
@@ -68,11 +90,14 @@ metadatos protegidos y que la última ranura CISO está almacenada en el perfil
 GameCube soportado. Son políticas defensivas aceptadas provisionalmente.
 Investigar cualquier rechazo de una imagen legítima antes de flexibilizarlas.
 Antes de usar entradas comerciales o potencialmente hostiles en el entorno
-aislado, sigue pendiente evaluar una restricción de `AF_VSOCK`.
-[Políticas del lector](20_gamecube_fst_implementation.md#perfil-convencional-e-i-01)
+aislado, sigue pendiente evaluar una restricción de `AF_VSOCK`. Comprobar
+también en las tres ediciones las políticas estrictas del lector FSYS.
+[Políticas del lector](20_gamecube_fst_implementation.md#perfil-convencional-e-i-01) ·
+[Políticas FSYS](16_extractor_architecture.md#contenedores-fsys)
 
 **IO-03.7-A.** Además de aprobar el proveedor, cerrar el esquema normativo privado y público
-antes de empezar el serializador, con vectores y verificación byte a byte.
+antes de empezar el serializador, con vectores y verificación byte a byte. Resolver antes de la
+CLI los diagnósticos FSYS de LOW-02.
 [Condición del esquema](18_extractor_cli_and_manifest.md#borrador-de-esquema-privado-v1-man-01)
 
 **HASH-01 — Proveedor de SHA-256.** Evaluación documental de dos bibliotecas mantenidas para
@@ -143,6 +168,7 @@ sus restricciones de procedencia o las garantías del host y se verifican por pr
 | FSYS-01 | [Cabecera, tabla y descriptores](06_fsys_container.md) | Lector FSYS | T-FSYS-01 |
 | FSYS-02 | IO-02.3-FINAL, I-R1-01, [rangos y bloque final](06_fsys_container.md#validación-y-límites) y [recuentos R1](08_fsys_member_inventory.md#clasificación-y-anomalías) | Rango de datos FSYS y estadísticas | T-FSYS-02 |
 | FSYS-03 | [Cabecera de miembro y banderas](07_fsys_compression_research.md), [confianza de clasificación](05_resource_classification.md) | Descriptores y detección de compresión | T-FSYS-03 |
+| FSYS-04 | Decisión del director sobre LOW-01 de la auditoría de IO-03.4 | Lector FSYS | T-FSYS-01, T-FSYS-02, T-FSYS-03 |
 | LZ-01 | [Tokens de IO-02.4-B](11_lzss_algorithm_specification.md) y [contraste de historial de IO-02.4-C](14_character_encoding_and_controls.md#contraste-del-historial-lzss) | Descodificador LZSS | T-LZ-01 |
 | LZ-02 | [Resultados exactos y límites](12_lzss_experimental_validation.md) y [terminación](11_lzss_algorithm_specification.md#terminación-y-políticas-defensivas) | Descodificador y sumidero provisional | T-LZ-02 |
 | MSG-01 | [Índice y cuatro falsos positivos](13_message_resource_specification.md#cabecera-e-índice-de-la-selección-inicial) | Reconocimiento estructural | T-MSG-01 |
