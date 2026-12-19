@@ -19,7 +19,7 @@ propias. Los módulos de lectura se prueban con vistas inventadas antes de integ
 | IO-03.2 | Entregar vistas lógicas ISO y CISO, con cobertura y metadatos NKit. Depende de IO-03.1. | `tools/extractor/src/io/xd_disc*.c` y `tools/extractor/tests/io/test_disc*.c`. Vista lógica, traducción física y reporte de sufijo. Las rutas permiten usar el lanzador aislado aprobado sin cambios. | T-READ-02, T-CISO-01 y T-NKIT-01. Cruces de bloque, omitidos, truncamientos, capacidad distinta del disco efectivo y sufijo opaco sin interferencias. | El llamante aporta el tamaño efectivo de CISO. Quedan fuera restauración NKit, Wii y otras variantes CISO. |
 | IO-03.3 | Identificar GameCube y enumerar la FST por índice y padre. Depende de IO-03.2 e IO-01. | `src/io/xd_gamecube.c`, `src/io/xd_fst.c`, `tests/io/test_gamecube*.c`. Las rutas de código y pruebas están incluidas en la lista del lanzador aislado. | T-FST-01, T-FST-02 y T-REG-01. Padres y finales válidos, nombres en bytes, rangos, solapes y revisiones distinguidas. | Bloquean cotas dudosas o asignación de región/revisión ambigua para extracción. La enumeración no escribe rutas y el DOL no se usa para matching en este subhito. [Implementación](20_gamecube_fst_implementation.md) |
 | IO-03.4 | Reconocer FSYS, descriptores, bloque final, cobertura y estado de compresión. Depende del cierre de IO-03.3 y M1-CI.2. | `include/xd_fsys.h`, `src/io/xd_fsys.c` y `tests/io`. Rutas incluidas en el lanzador aislado. Enumeración de miembros y vistas con metadatos preservados. | T-FSYS-01 a T-FSYS-03. 0 miembros válido, nombres repetidos preservados, conteos separados de positivos y vacíos en el límite. Alineación observada sin uso como rechazo general. | Bloquea confundir metadatos con miembros o una definición ambigua del límite de datos. Quedan fuera descompresión y clasificación semántica. Variantes opacas y contenedores rechazados se pueden conservar por FST. [Implementación](21_fsys_reader_implementation.md) |
-| IO-03.5 | Implementar el dialecto experimental LZSS con validación estricta. Depende de IO-03.4 para el rango y los tamaños. | `xd_extractor_lzss` en `tools/extractor`. Estado de descodificación, contadores y sumidero provisional independiente del sistema de archivos. [Implementación pendiente de auditoría](22_lzss_decoder_implementation.md). | T-LZ-01 y T-LZ-02. Toda la cola inicial de 18 celdas cubierta, solapes, avances circulares, truncamientos, exactitud de consumo y salida, y cuotas. | Bloquean discrepancias del contrato estricto o salida aceptada en fallo. La equivalencia con la inicialización nativa permanece abierta. Se excluyen encoder y modos de producción tolerantes. |
+| IO-03.5 | Implementar el dialecto experimental LZSS con validación estricta. Depende de IO-03.4 para el rango y los tamaños. | `xd_extractor_lzss` en `tools/extractor`. Estado de descodificación, contadores y sumidero provisional independiente del sistema de archivos. [Implementación](22_lzss_decoder_implementation.md). | T-LZ-01 y T-LZ-02. Toda la cola inicial de 18 celdas cubierta, solapes, avances circulares, truncamientos, exactitud de consumo y salida, y cuotas. | Bloquean discrepancias del contrato estricto o salida aceptada en fallo. La equivalencia con la inicialización nativa permanece abierta. Se excluyen encoder y modos de producción tolerantes. |
 | IO-03.6 | Reconocer tablas en vistas válidas, delimitar mensajes y conservar control y datos opacos. Depende de IO-03.4 y de IO-03.5 para miembros comprimidos. | `src/messages` y `tests/messages`. Resultado estructural, marcadores, IDs, offsets, rangos y diagnósticos. | T-MSG-01, T-MSG-02 y T-REG-01. Los cuatro patrones de falso positivo quedan no identificados, se preservan marcadores desconocidos y el contenido permanece reversible. | Bloquean pérdida de bytes o dependencia de la semántica para delimitar. La anchura de 0x59 y los glifos siguen abiertos. Quedan fuera traducciones, renderer y lectura de glifos. |
 | IO-03.7-A | Integrar CLI, inspección, listado, validación y manifiestos de solo lectura. Depende de IO-03.1–IO-03.6, del esquema normativo aprobado y de la aprobación del proveedor SHA-256. | `src/cli`, `src/manifest`, adaptador de hash de PC, `tests/cli_read`. Entrada posicional, sumidero de descarte, manifiesto y diagnósticos solicitados por stdout/stderr. | T-CLI-01, T-HASH-01 y T-MAN-01. Códigos exhaustivos, identidad y compatibilidad separadas, salida canónica byte a byte y ausencia de escrituras de payloads. | Bloquean falta de contrato normativo, proveedor sin verificar o divergencia de salida. Se excluyen destino de extracción, transacción y operaciones de escritura de recursos. |
 | IO-03.7-B | Habilitar extracción segura, escritura, confinamiento y publicación local. Depende de IO-03.7-A y reutiliza su esquema, proveedor y validaciones. | `src/extract`, adaptadores de destino `src/host` y `tests/cli_extract`. Plan, escritor por handle, transacción y recuperación, y manifiesto final integrado. | T-SEC-01 a T-SEC-04 y T-CLI-02. Crear únicamente en destinos autorizados, sin reemplazo, con abortos y recuperación controlada y resultados coherentes ante fallos de publicación. | Bloquean primitivas inseguras, cambios concurrentes mal manejados o salida incompleta publicada. Quedan fuera red, conversión y empaquetado para consola. |
@@ -95,6 +95,54 @@ de IO-03.4. Las entradas de IO-03.3 citadas más abajo conservan su numeración 
 La aceptación de los 7.654 contenedores conocidos es una predicción calculada
 sobre metadatos históricos. Su validación real corresponde a IO-03.8 con
 autorización específica.
+
+**IO-03.5 — Cerrado por decisión del director técnico, tras auditoría funcional independiente, resolución de los cuatro hallazgos LOW, verificación cruzada, publicación y auditoría independiente de CI satisfactorias.**
+La implementación del extractor para PC se publicó por fast-forward en `main`
+en el commit `4ffe1ae2ee81c969288c17a665889d92b6061e9a`, cuyo padre único es
+`7e16b394c04f530afa2959aa9f9d267a9178f51c`. La auditoría funcional, la
+verificación independiente de R1 y la auditoría independiente de publicación y CI
+obtuvieron PASS. L35-1 a L35-4 quedaron resueltos mediante el contrato de
+descarte lógico, el contrato de identidad del disco, la regresión de múltiples
+ventanas y la corrección del indicador del ROADMAP. El alcance se conserva en
+[la implementación y su evidencia de pruebas](22_lzss_decoder_implementation.md#auditoría-y-seguimiento).
+
+Para ese commit, la CI del extractor aprobó 10 de 10 configuraciones. De 226 pruebas
+CTest, 220 se superaron, 0 fallaron y 6 de `source.linux_foreign` se omitieron
+porque el runner no proporciona un archivo sintético legible con otro propietario.
+Se superaron las 50 ejecuciones de los cinco objetivos LZSS. Los diez jobs ejecutaron
+los dos recorridos de R1 y los jobs combinados de GCC y Clang ejecutaron ASan y UBSan
+sin diagnósticos. La CI histórica superó el aislamiento, las 273 comprobaciones
+del núcleo y la compilación del port 3DS. El DCO local e independiente dio 24
+comprobados, 23 conformes, 1 excepción histórica y 0 incumplimientos. El job DCO
+remoto quedó **SKIPPED** por evento `push`, pues se ejecuta en `pull_request`.
+[Extractor 50499796809](https://github.com/Geko66/Pokemon-XD-3DS/actions/runs/50499796809) ·
+[CI histórica 50499796830](https://github.com/Geko66/Pokemon-XD-3DS/actions/runs/50499796830)
+
+| Hallazgo | Estado y obligación |
+|---|---|
+| I35-1, historial inicial a cero, incluidas las últimas 18 celdas | Abierto. Confirmar con entradas autorizadas en IO-03.8. |
+| I35-2, coste de revalidar la fuente por ventana de 4 KiB | Abierto. Medir en IO-03.7-A junto con INFO-1 de IO-03.4 y mantener las garantías de revalidación. |
+| I35-3, rechazo de miembros con huecos virtuales | Abierto. Contrastar la política defensiva en IO-03.8 junto con INFO-3 de IO-03.4. |
+| I35-4, límite de salida por miembro superior al presupuesto global propuesto | Abierto y asignado a IO-03.6 por el director. Definir y verificar el pico acumulado de las operaciones integradas. |
+| I35-5, hashes de los insumos ausentes en los primeros logs de Codex | Práctica aplicada desde R1. Registrar los hashes de los insumos de las pruebas en entregas futuras. |
+| I35-6, productos de compilación en `build/`, ignorado por Git | Abierto, sin efecto en la entrega. Cualquier limpieza requiere autorización. |
+| I35-7, cinco errores en el arnés de la auditoría funcional | Corregidos y documentados por Claude Code. Se conserva la propuesta de cierre, pendiente de confirmación del director. |
+
+Para I35-4, IO-03.6 deberá definir y verificar el presupuesto global de memoria
+y el pico acumulado, considerando los búferes de lectura, el historial LZSS,
+la salida descomprimida, los metadatos FSYS, las estructuras del lector de
+mensajes y las asignaciones temporales. La comprobación abarcará las operaciones
+simultáneas, la vida útil de los búferes y la liberación de recursos ante errores.
+[Presupuestos y cuotas](17_extractor_validation_and_security.md)
+
+LOW-02 y LOW-03 de IO-03.4 conservan el plazo anterior a IO-03.7-A. La regresión
+de múltiples ventanas cubre la capa LZSS. La comprobación final de fuente al
+abrir el lector FSYS sigue pendiente de su propia regresión. INFO-7 mantiene
+por separado la evaluación de `AF_VSOCK` y la de estabilidad de la fuente
+antes de entradas comerciales u hostiles. ENV-02 sigue pendiente y no bloquea.
+La validación de los recursos reales y de la compatibilidad comercial completa
+corresponde a IO-03.8. La ejecución en Old y New Nintendo 3DS queda pendiente
+de pruebas físicas.
 
 **IO-03.7-B e INFO-2.** Conservar los bytes de los nombres originales y la
 identidad y correspondencia de cada entrada. Generar los destinos por índice,

@@ -253,10 +253,17 @@ en consola sigue pendiente donde corresponda.
   [Decisiones y fases](docs/formats/19_extractor_implementation_plan.md#condiciones-de-entrada-y-sha-256) ·
   [Extractor 49096478755](https://github.com/Geko66/Pokemon-XD-3DS/actions/runs/49096478755) ·
   [CI histórica 49096478612](https://github.com/Geko66/Pokemon-XD-3DS/actions/runs/49096478612)
-- 🟡 **IO-03.5 — Descompresor LZSS.** Implementación C11 con consumo
-  estricto, cuotas, salida provisional e integración con el lector FSYS.
-  Las pruebas usan datos sintéticos. Pendiente de auditoría independiente.
-  [Implementación](docs/formats/22_lzss_decoder_implementation.md)
+- ✅ **IO-03.5 — Cerrado por decisión del director técnico, tras auditoría funcional independiente, resolución de los cuatro hallazgos LOW, verificación cruzada, publicación y auditoría independiente de CI satisfactorias.**
+  El descompresor C11 y su integración con FSYS se publicaron en `main` en
+  `4ffe1ae2ee81c969288c17a665889d92b6061e9a`. La CI del extractor aprobó
+  las diez configuraciones, con 220 pruebas superadas, 0 fallidas y 6 omisiones
+  de `source.linux_foreign`. La CI histórica superó las 273 comprobaciones
+  del núcleo y compiló el port. La compatibilidad comercial queda para
+  IO-03.8 y las pruebas físicas de Old y New Nintendo 3DS siguen pendientes.
+  [Implementación](docs/formats/22_lzss_decoder_implementation.md) ·
+  [Auditoría y seguimiento](docs/formats/19_extractor_implementation_plan.md#condiciones-de-entrada-y-sha-256) ·
+  [Extractor 50499796809](https://github.com/Geko66/Pokemon-XD-3DS/actions/runs/50499796809) ·
+  [CI histórica 50499796830](https://github.com/Geko66/Pokemon-XD-3DS/actions/runs/50499796830)
 - ⬜ **IO-03.6 a IO-03.8 e IO-04.** Pendientes. La validación comercial
   requiere autorización específica.
 - ⬜ `tools/` (Python, PC): identificar y verificar la imagen local por región, revisión y hash. Compatibilidad

@@ -1,6 +1,7 @@
 # Descompresor LZSS del extractor (IO-03.5)
 
-Implementación C11 pendiente de auditoría independiente. El módulo interpreta
+Implementación C11 publicada, con auditorías independientes satisfactorias.
+El módulo interpreta
 la cabecera y el flujo LZSS de un miembro y entrega sus bytes. El significado
 de los datos obtenidos corresponde a etapas posteriores.
 
@@ -116,3 +117,41 @@ la referencia. El arnés comprueba el contenido completo por posición y los
 rangos exactos de las lecturas. Una variante inyecta un fallo al intentar
 cargar la tercera ventana y verifica el error y los contadores de ese punto.
 [Reproducción](../BUILDING.md#12-descompresor-lzss-io-035)
+
+## Auditoría y seguimiento
+
+La implementación y R1 de Codex registraron **478 pruebas CTest superadas en
+21 ejecuciones** locales, sin fallos ni omisiones. Cada ejecución repitió los
+mismos **60.000 flujos diferenciales** y **8.192 casos adversariales**, además
+de los 28 cortes consecutivos. Los recuentos de esas campañas corresponden a
+escenarios internos de los objetivos CTest.
+
+La auditoría funcional independiente de Claude Code obtuvo **PASS** en 21
+ejecuciones de sus matrices Windows y Linux aislado. Usó un oráculo y un
+codificador propios. Comparó **64.000 flujos diferenciales** (63.882 únicos por
+flujo y tamaño), comprobó **9.000 casos adversariales**, **11.667 casos dirigidos
+y truncamientos** y **91 escenarios de inyección de fallos** en la integración.
+No observó discrepancias diferenciales, éxitos falsos ni diagnósticos de los
+sanitizadores en las configuraciones que los activaron.
+
+La verificación independiente de R1 superó **206 pruebas del proyecto**. La
+nueva regresión detectó **20 de 20 mutaciones focalizadas**, nueve de ellas
+detectadas exclusivamente por esa regresión. Confirmó la identidad del código
+de producción y de las declaraciones públicas. Quedaron resueltos L35-1
+(descarte lógico), L35-2 (identidad del disco), L35-3 (regresión de múltiples
+ventanas) y L35-4 (indicador del ROADMAP). En el caso correcto se leyó la
+cabecera de 16 bytes seguida de cuatro cargas de ventana. La última tuvo 90
+bytes. La referencia partida y el fallo de lectura de la tercera ventana
+conservan la cobertura descrita en la sección anterior.
+
+El commit de implementación `4ffe1ae2ee81c969288c17a665889d92b6061e9a` se
+publicó en `main`. La auditoría independiente de publicación verificó que los
+diez jobs públicos del extractor superaron los cinco objetivos LZSS y ejecutaron
+ambos recorridos de R1. El director técnico aprobó el cierre técnico. Los
+resultados de CI, los siete INFO y el presupuesto global de memoria que deberá
+definirse y verificarse en IO-03.6 constan en el
+[plan](19_extractor_implementation_plan.md#condiciones-de-entrada-y-sha-256).
+
+La evidencia experimental corresponde a datos sintéticos. El historial inicial
+a cero sigue siendo provisional y la compatibilidad comercial completa queda
+pendiente de validación autorizada en IO-03.8.
