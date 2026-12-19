@@ -350,3 +350,12 @@ Para repetir solo los seis grupos FSYS de una compilación existente, añade
 Las pruebas usan datos inventados. La evaluación de AF_VSOCK sigue
 pendiente y la validación comercial requiere autorización específica.
 [Lector FSYS y matriz de pruebas](formats/21_fsys_reader_implementation.md)
+
+## 12. Descompresor LZSS (IO-03.5)
+
+La misma configuración del extractor compila `xd_extractor_lzss` y registra
+cinco casos en CTest. Añade `-R '^lzss\.' --verbose` para ejecutar solo
+estos casos y ver las semillas y los recuentos de las campañas sintéticas.
+Para verificar regresiones ejecuta CTest sin ese filtro. El lanzador Linux
+aislado incorpora las cabeceras, fuentes y pruebas del módulo con sus patrones
+existentes. [Implementación y pruebas LZSS](formats/22_lzss_decoder_implementation.md)

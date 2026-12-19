@@ -253,7 +253,11 @@ en consola sigue pendiente donde corresponda.
   [Decisiones y fases](docs/formats/19_extractor_implementation_plan.md#condiciones-de-entrada-y-sha-256) ·
   [Extractor 49096478755](https://github.com/Geko66/Pokemon-XD-3DS/actions/runs/49096478755) ·
   [CI histórica 49096478612](https://github.com/Geko66/Pokemon-XD-3DS/actions/runs/49096478612)
-- ⬜ **IO-03.5 a IO-03.8 e IO-04.** Pendientes. La validación comercial
+- 🟡 **IO-03.5 — Descompresor LZSS.** Implementación C11 con consumo
+  estricto, cuotas, salida provisional e integración con el lector FSYS.
+  Las pruebas usan datos sintéticos. Pendiente de auditoría independiente.
+  [Implementación](docs/formats/22_lzss_decoder_implementation.md)
+- ⬜ **IO-03.6 a IO-03.8 e IO-04.** Pendientes. La validación comercial
   requiere autorización específica.
 - ⬜ `tools/` (Python, PC): identificar y verificar la imagen local por región, revisión y hash. Compatibilidad
   futura del extractor con `GXXP01`, `GXXE01` y `GXXJ01`. El port comienza por `GXXP01`. `GXXE01` es la

@@ -90,6 +90,11 @@ target_include_directories(xd_extractor_fsys PUBLIC include)
 target_link_libraries(xd_extractor_fsys PUBLIC xd_extractor_disc
                       PRIVATE xd_extractor_io01 xd_extractor_warnings)
 
+add_library(xd_extractor_lzss STATIC src/io/xd_lzss.c src/io/xd_lzss_fsys.c)
+target_include_directories(xd_extractor_lzss PUBLIC include)
+target_link_libraries(xd_extractor_lzss PUBLIC xd_extractor_fsys
+                      PRIVATE xd_extractor_io01 xd_extractor_warnings)
+
 if(BUILD_TESTING)
     add_subdirectory(tests/io)
 endif()
